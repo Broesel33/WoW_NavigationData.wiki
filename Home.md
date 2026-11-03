@@ -21,7 +21,7 @@ Each layer is a collection of coordinates (X/Y/Z). A physical waypoint stands fo
 
 - The physical layer guarantees a coverage of at least 95 % of the walkable ground of every zone: from at least 95 % of the positions on walkable terrain a route to the network exists.
 - The logical layer holds all known spawns of NPCs, mobs, objects, herbs and ores in the same coordinate system, so that an addon can attach them to the physical layer.
-- The dynamic targets describe all known portals, boat and zeppelin docks, elevators, dungeon entrances and the crossings between neighbouring zones.
+- The dynamic targets describe all known portals, boat and zeppelin docks, elevators, dungeon entrances and the crossings between neighbouring zones. They also hold fishing spots: places to stand and fish at the waters of 45 zones.
 
 ### What is it for?
 
@@ -60,6 +60,7 @@ The data covers **51 zones with walking navigation on 4 maps**: 26 zones of the 
 - **Physical waypoint network.** A sparse net of waypoints and straight links between them (860,833 waypoints, 2,131,928 links), plus a grid of attachment cells that ties any position of a zone to the network. Open terrain, fine terrain (buildings, stairs, caves, bridges) and water are distinguished.
 - **Catalogues of places** (141,793 targets): NPCs (27,606: quest givers, vendors, trainers, flight masters, innkeepers, bankers, auctioneers, and more), creatures (62,367 mobs and 18,390 further creatures), and game objects (33,374: chests, herb and ore veins, anvils, forges, and more) and 56 mailboxes. Every target carries a position, an English and a German name and, where known, a height.
 - **Transit and crossings** (235 dynamic targets): dungeon entrances, portals, elevators, boat and zeppelin docks, the stops of the Deeprun Tram, the dive point of the Ruins of Blackfathom and 140 recommended crossings between neighbouring zones.
+- **Fishing spots** (788 dynamic targets in 45 zones): places to stand and fish, two to four per body of water, on the shore, on a pier or in shallow water, with the direction to the water. The zones without fishing spots are the Deeprun Tram, Ironforge, Undercity, Badlands, Blasted Lands and Felwood.
 - **Seams between zones** (3,318 seams between 63 pairs of neighbouring zones): short walkable joints that let a route continue across a zone border, on land and through water.
 - **Faction outposts.** 41 zones mark the outposts and capital cities of the Alliance and the Horde in their network, so that a router can keep a player out of hostile towns.
 
@@ -142,7 +143,7 @@ The known gaps, stated plainly:
 - **On foot only.** Boats, zeppelins, skyboats, the Deeprun Tram and flight paths are not part of a route. Their docks and waiting points are targets, so a player can be guided to the dock and takes the vehicle personally. Walking into a portal or into a trigger and riding an elevator count as walking.
 - **No dungeon, raid or battleground interiors.** There are 20 dungeon entrance targets for 15 dungeons; the insides do not exist. Some entrances are missing: there is, for example, no entrance target for Wailing Caverns, Razorfen Downs or Zul'Farrak.
 - **Ruins of Gilneas are not included.** The area has no terrain in the game client.
-- **Some places cannot be reached.** Dalaran in the Alterac Mountains cannot be reached (a magical barrier). A few places in Shatterspear Vale (Darkshore) lie in an isolated part of the water and are not reachable. Targets that cannot be reached are not in the catalogues.
+- **Some places cannot be reached.** Dalaran in the Alterac Mountains is reachable, but three people in the city (Conjurer Weinhaus, Fuzz and Archmage Ansirem Runeweaver) cannot be reached. A few places in Shatterspear Vale (Darkshore) lie in an isolated part of the water and are not reachable. Targets that cannot be reached are not in the catalogues.
 - **Water is two-dimensional.** A body of water has one surface; there are no diving routes into flooded caves. The one exception is the dive transition at the Ruins of Blackfathom in Darkshore, a pair of points that work like a portal ("Dive here" / "Surface here").
 - **Some targets are approximate.** 47,880 of the 141,793 targets (33.8 %) carry the approximate flag: their position lies outside every attachment cell and is attached to the nearest one. The addon then says "approximate" and gives the distance.
 - **Floors are not always unique.** 4,776 targets have no known height and lie over several floors; the data lists the possible floor heights, and the player has to choose. The game client does not report a usable player height in the open world, so stacked floors (stairs, towers, multi-storey buildings) can be ambiguous at the start of a route.
@@ -167,8 +168,9 @@ All figures are counted from the files in the `Forever` folder of this repositor
 | – by kind | 62,367 mobs, 33,374 game objects, 27,606 NPCs, 18,390 creatures, 56 mailboxes |
 | – by role (a target can carry several roles) | 3,463 quest givers, 1,727 vendors, 877 trainers, 87 innkeepers, 61 flight masters, 44 stable masters, 28 auctioneers, 46 bankers, 84 spirit healers, 56 mailboxes |
 | – objects | 14,502 chests, 13,572 herb and ore veins, 203 anvils, 79 forges, 252 interaction objects, 220 quest items |
-| Dynamic targets | 235: 140 zone crossings and 95 transit facilities |
+| Dynamic targets | 235 without fishing spots: 140 zone crossings and 95 transit facilities |
 | – transit facilities | 20 dungeon entrances, 34 elevator platforms, 15 boat docks, 10 zeppelin docks, 8 tram targets, 6 portals, 2 dive points |
+| Fishing spots | 788 in 45 zones (779 on the shore, 9 on a pier, quay or bridge) |
 | Transit links (actions) | 52: 38 elevator, 8 tram, 4 portal, 1 dive, 1 surface |
 | Largest zone by waypoints | Ashenvale: 53,517 waypoints, 100,941 links |
 | Largest data file | The Barrens, `navdata.lua`: 2.59 MB |
@@ -179,7 +181,7 @@ All figures are counted from the files in the `Forever` folder of this repositor
 | Reachable target groups | at least 95 % in every zone; lowest 95.0 % (Undercity), 23 zones at 99 % or more, 7 zones at 100 % |
 | Targets that attach to the main network | 141,709 of 141,793 (99.94 %); counted with the target resolver of the demo addon: the target attaches to a waypoint in the main connected part of its zone |
 | Data size | 157 files, 55.2 MB, 331,796 lines of Lua |
-| – by file kind | `navdata.lua` 45.0 MB, `logical_targets.lua` 9.3 MB, `dyn_targets.lua` 0.60 MB, 4 index files |
+| – by file kind | `navdata.lua` 45.0 MB, `logical_targets.lua` 9.3 MB, `dyn_targets.lua` 1.20 MB, 4 index files |
 
 A target group is all the spawns of one creature or object (for example all the boars of a zone); one reachable member is enough for the group to count as reachable. Coverage and target reachability are measured on the whole zone; they describe this release of the data and are not a guarantee for every single position in the game world.
 

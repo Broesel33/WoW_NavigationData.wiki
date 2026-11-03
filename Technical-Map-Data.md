@@ -4,7 +4,7 @@
 
 This page describes the files in the `Forever` folder of the repository: folder structure, coordinates and identifiers, the format of the four file kinds, how zones are joined, and how an addon can use the data. All examples are taken from the real files (long number lists are shortened with `...`). Back to the [Home](Home) page; the consumer side is described in [Technical Demo Addon](Technical-Demo-Addon).
 
-**Contents:** [1 Folder layout](#1-folder-layout) · [2 Coordinates, units, identifiers](#2-coordinates-units-and-identifiers) · [3 Loading](#3-how-the-files-are-loaded) · [4 index.lua](#4-indexlua--continent-index-and-seams) · [5 navdata.lua](#5-navdatalua--the-waypoint-network) · [6 logical_targets.lua](#6-logical_targetslua--npcs-creatures-and-objects) · [7 dyn_targets.lua](#7-dyn_targetslua--transit-and-zone-crossings) · [8 Zone crossings](#8-zone-crossings-in-general) · [9 Using the data](#9-using-the-data-load-bind-route-guide) · [10 Guarantees](#10-quality-guarantees) · [11 Versions](#11-versions-and-exchanging-data) · [12 Limitations](#12-limitations)
+**Contents:** [1 Folder layout](#1-folder-layout) · [2 Coordinates, units, identifiers](#2-coordinates-units-and-identifiers) · [3 Loading](#3-how-the-files-are-loaded) · [4 index.lua](#4-indexlua--continent-index-and-seams) · [5 navdata.lua](#5-navdatalua--the-waypoint-network) · [6 logical_targets.lua](#6-logical_targetslua--npcs-creatures-and-objects) · [7 dyn_targets.lua](#7-dyn_targetslua--transit-zone-crossings-and-fishing-spots) · [8 Zone crossings](#8-zone-crossings-in-general) · [9 Using the data](#9-using-the-data-load-bind-route-guide) · [10 Guarantees](#10-quality-guarantees) · [11 Versions](#11-versions-and-exchanging-data) · [12 Limitations](#12-limitations)
 
 ## 1. Folder layout
 
@@ -22,11 +22,11 @@ Every zone folder, for example `Forever/Kalimdor/Teldrassil/`, holds the same th
 | --- | --- |
 | `navdata.lua` | the waypoint network: waypoints, links, attachment cells, extras |
 | `logical_targets.lua` | NPCs, creatures and game objects (compact format 2) |
-| `dyn_targets.lua` | transit facilities and zone crossings |
+| `dyn_targets.lua` | transit facilities, zone crossings and fishing spots |
 
 In total there are 157 files (55.2 MB). A "continent" in this layout is one folder with one `index.lua`. Eastern Kingdoms is native map 0 and Kalimdor is native map 1. The Deeprun Tram (native map 369) and Zephras Isle (native map 2991) have maps of their own and are therefore continents with a single zone each.
 
-Zone folders are named after the English zone name without spaces or punctuation (`TheBarrens`, `UnGoroCrater`, `Shendralas`). The folder name is not always identical to the display name: Stormwind City is the folder `Stormwind`, Elwynn Forest is `Elwynn`. The authoritative link between folder and zone is the field `dir` in the continent index. All three zone files are always present; a zone without transit points has a `dyn_targets.lua` with an empty or short target list.
+Zone folders are named after the English zone name without spaces or punctuation (`TheBarrens`, `UnGoroCrater`, `Shendralas`). The folder name is not always identical to the display name: Stormwind City is the folder `Stormwind`, Elwynn Forest is `Elwynn`. The authoritative link between folder and zone is the field `dir` in the continent index. All three zone files are always present; a zone without transit points and fishing spots has a `dyn_targets.lua` with an empty or short target list.
 
 The zone ID (the number used by the data) and the folder of every zone:
 
@@ -439,14 +439,17 @@ A target carries no waypoint ID and no distance to the network. The data tells w
 
 **Attaching a target to the network.** Targets are not waypoints. A consumer finds the attachment cell above the target's position whose height band fits the target's `z` (with a tolerance), takes one of its attachments (waypoint or link point) as the destination, and routes to it. If no cell contains the position, the nearest cell within a radius is taken and the target is reported as an approximate position. The demo addon uses these defaults: a search radius of 30 yd around a target, a height tolerance of 3 yd (6 yd as a second attempt) and 3 yd around the position of the start.
 
-## 7. dyn_targets.lua – transit and zone crossings
+## 7. dyn_targets.lua – transit, zone crossings and fishing spots
 
-The dynamic catalogue is a list of rows: a header table with `layer = "dyn"` (and no `format` field), then `DynTargets.targets` with one table of named fields per target, then `WVN7Dyn[zoneId] = DynTargets`. The header carries `schema`, `layer`, `zoneId`, `coordinateSpace` and hash fields. Every row has the fields `id`, `kind`, `type`, `category`, `nameEn`, `nameDe`, `searchAliases`, `nativeMapId`, `coordinateSpace`, `x`, `y`, `z`, `zStatus`, `availability` and `entry`; the field `source` is a bookkeeping record that a consumer should ignore. All 235 rows are `availability="static"` with a known height. There are two kinds:
+The dynamic catalogue is a list of rows: a header table with `layer = "dyn"` (and no `format` field), then `DynTargets.targets` with one table of named fields per target, then `WVN7Dyn[zoneId] = DynTargets`. The header carries `schema`, `layer`, `zoneId`, `coordinateSpace` and hash fields. Every row has the fields `id`, `kind`, `type`, `category`, `nameEn`, `nameDe`, `searchAliases`, `nativeMapId`, `coordinateSpace`, `x`, `y`, `z`, `zStatus`, `availability` and `entry`; the field `source` is a bookkeeping record that a consumer should ignore. All rows are `availability="static"` with a known height; the rows of fishing spots have no `entry`. There are three kinds:
 
 | Kind | Count | Meaning |
 | --- | ---: | --- |
 | `transit_facility` | 95 | A facility to get somewhere else (with a `facilityKind`, below). |
 | `zone_transition` | 140 | A crossing to a neighbouring zone. |
+| `fishing_spot` | 788 | A place to stand and fish (below). |
+
+The counts of the first two kinds and of the `facilityKind` and `positionBasis` values below do not include the fishing spots.
 
 | facilityKind | Count | Meaning |
 | --- | ---: | --- |
@@ -516,10 +519,41 @@ A walk-in portal (shortened):
 | `tram_dock` | 4 | Tram waiting area (parameter: the direction) |
 | `dive_entry`, `dive_exit` | 1 + 1 | "Dive here" / "Surface here" |
 | `zone_transition` | 140 | Crossing to a neighbouring zone (parameter: the neighbour) |
+| `fishing_spot_shore` | 779 | Fishing spot on the shore (parameter: the area of the cast point) |
+| `fishing_spot_structure` | 9 | Fishing spot on a pier, quay or bridge over deep water (parameter: the area of the cast point) |
 
 `nameAreaId` (an AreaTable ID) or `nameMapId` (a map ID) gives the place; `nameParam` is the English name as a fallback. `nameSuffix = {key, value}` is added when two targets of a zone would be spoken alike: `key` is `"lower"` or `"upper"` for two floors, `"z"` with a height, or `"number"` with a running number. The demo addon has the text templates in its `Localization.lua`. `nameEn` and `nameDe` hold ready-made texts; the ready-made names of `zone_transition` targets read "Übergang <zone>" in both languages (the German word for "transition"), so form the spoken text from `nameKey` and `nameParam` instead.
 
 **Zone transitions (`kind = "zone_transition"`).** Such a target is the recommended place at which a player walks from one zone into a neighbour: a position `(x, y, z)` at a crossing. It names the neighbour by `nameParam` and `nameAreaId`. Where the crossing is a seam (112 of the 140 targets), `seamId` is the ID of that seam in the index. The position marks the place where most routes between the two zones cross (`positionBasis` `"seam_route_majority"`, 112 targets) or the centre of the reachable gateways (`"gateway_centre_of_reachable"`, 28 targets). The extra fields `gateways`, `gatewayCount`, `reachableGateways`, `roadShare`, `seamPairs`, `seamRoutes`, `seamTied`, `chosenGateway` and `gatewayDistance` describe the crossing in more detail; a consumer does not need them.
+
+**Fishing spots (`kind = "fishing_spot"`).** A fishing spot is a place to stand and fish. The data holds 788 spots in 45 zones; the Deeprun Tram, Ironforge, Undercity, Badlands, Blasted Lands and Felwood have none. Every body of water that can be fished has two to four spots, at least 40 yd apart, so that two spots never cast into the same water. The position `(x, y, z)` is the standing point: solid ground on the shore, or on a pier, jetty, quay or bridge. Wading in shallow water is allowed, swimming is not. In the direction of the water, the whole stretch from `fishingCastMin` to `fishingCastMax` yards from the standing point (10 and 20 yd, the casting range) is water. A spot has no waypoint ID and no capture record; a consumer binds the standing point by position like any other target.
+
+The row does not hold the water point. A consumer computes it as the standing point plus `(fishingDirX, fishingDirY)` times `fishingPreviewDistance` (15 yd, the middle of the casting range). The water point is only for orientation and never a walking target: WowVision turns the player towards it with key I, and after the arrival a direction tone sounds from the water.
+
+| Field | Meaning |
+| --- | --- |
+| `kind`, `type`, `category` | `"fishing_spot"`, `"fishing_spot"` and `{"fishing_spot"}`. |
+| `id` | `fishing_spot:<x>:<y>`: the standing point rounded to whole yards. |
+| `fishingDirX`, `fishingDirY` | A unit vector in the world plane from the standing point towards the water (four decimals). |
+| `fishingPreviewDistance` | The distance from the standing point to the water point, 15 yd. |
+| `fishingCastMin`, `fishingCastMax` | The casting range, 10 and 20 yd. |
+| `nameKey`, `nameAreaId`, `nameParam` | `fishing_spot_shore` or `fishing_spot_structure` (a standing point on a pier, quay or bridge over deep water); the area of the cast point as an AreaTable ID, so that the consumer speaks its name in the player's language; the English area name as a fallback (the zone name if the area has none). |
+| `nameSuffix` | `{key = "number", value = n}` when several spots of a zone would be spoken alike. The numbers run from north to south. |
+| `nameEn`, `nameDe` | Ready-made texts without the number: "Fishing spot on the shore: <area>" or "Fishing spot on pier or quay: <area>", in German "Angelplatz am Ufer: <area>" or "Angelplatz auf Steg oder Kai: <area>". |
+| `searchAliases` | `"Angelplatz"`, `"Angeln"`, `"fishing"`, `"fishing spot"`. |
+
+A fishing spot (shortened; the `source` record is left out):
+
+```lua
+{["availability"]="static",["category"]={"fishing_spot"},["coordinateSpace"]="world",
+ ["fishingCastMax"]=20.0,["fishingCastMin"]=10.0,["fishingDirX"]=0.9397,["fishingDirY"]=0.342,
+ ["fishingPreviewDistance"]=15.0,["id"]="fishing_spot:10424:1635",["kind"]="fishing_spot",
+ ["nameAreaId"]=266,["nameDe"]="Angelplatz am Ufer: Wellspring Lake",
+ ["nameEn"]="Fishing spot on the shore: Wellspring Lake",["nameKey"]="fishing_spot_shore",
+ ["nameParam"]="Wellspring Lake",["nameSuffix"]={["key"]="number",["value"]=3},["nativeMapId"]=1,
+ ["searchAliases"]={"Angelplatz","Angeln","fishing","fishing spot"},["type"]="fishing_spot",
+ ["x"]=10424.05,["y"]=1634.75,["z"]=1285.13,["zStatus"]="known"}
+```
 
 ## 8. Zone crossings in general
 
@@ -586,7 +620,7 @@ When you update your copy of the data, replace the whole `Forever` folder, or at
 - **Water is two-dimensional.** A body of water has one surface, and there are no diving routes into flooded caves. The one exception is the dive transition at the Ruins of Blackfathom in Darkshore.
 - **No dungeon or raid interiors.** The Deeprun Tram is the only instance map. Dungeon entrances are included for 15 dungeons; entrances of some dungeons (for example Wailing Caverns, Razorfen Downs, Zul'Farrak) are missing.
 - **The Ruins of Gilneas are not included:** the client has no terrain for them.
-- **Some places cannot be reached:** Dalaran in the Alterac Mountains (a magical barrier).
+- **Some places cannot be reached:** three people in Dalaran in the Alterac Mountains (Conjurer Weinhaus, Fuzz and Archmage Ansirem Runeweaver) are not in the catalogue. The city itself is reachable.
 - **Some targets are only approximate.** A target whose position lies outside every attachment cell is attached to the nearest cell (up to 30 yd away in the demo addon) and reported as approximate. A target without a known height over several floors needs a floor choice.
 - **Creature data.** Creatures usually carry no role (category `npc_or_mob`), and their German name falls back to the English one when none is known. Creature positions are spawn points; creatures move.
 - **The player height.** A consumer cannot rely on the game to report the player's height in the open world, so stacked floors (stairs, towers, multi-storey buildings) can be ambiguous.

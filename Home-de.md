@@ -21,7 +21,7 @@ Jede Ebene ist eine Sammlung von Koordinaten (X/Y/Z). Ein physischer Wegpunkt st
 
 - Die physische Ebene sichert eine Abdeckung von mindestens 95 % des begehbaren Bodens jedes Gebiets zu: Von mindestens 95 % der Positionen auf begehbarem Gelände gibt es eine Route zum Netz.
 - Die logische Ebene enthält alle bekannten Spawns von NPCs, Monstern, Objekten, Kräutern und Erzen im selben Koordinatensystem, sodass ein Addon sie an die physische Ebene anbinden kann.
-- Die dynamischen Ziele beschreiben alle bekannten Portale, Schiffs- und Zeppelinanleger, Aufzüge, Dungeon-Eingänge und die Übergänge zwischen benachbarten Gebieten.
+- Die dynamischen Ziele beschreiben alle bekannten Portale, Schiffs- und Zeppelinanleger, Aufzüge, Dungeon-Eingänge und die Übergänge zwischen benachbarten Gebieten. Dazu enthalten sie Angelplätze: Orte zum Stehen und Angeln an den Gewässern von 45 Gebieten.
 
 ### Wofür ist das gut?
 
@@ -60,6 +60,7 @@ Die Daten decken **51 Gebiete mit Fußnavigation auf 4 Karten** ab: 26 Gebiete d
 - **Physisches Wegpunktnetz.** Ein dünnes Netz aus Wegpunkten und geraden Verbindungen (860.833 Wegpunkte, 2.131.928 Verbindungen) sowie ein Raster aus Anschlusszellen, das jede Position eines Gebiets an das Netz bindet. Offenes Gelände, feines Gelände (Gebäude, Treppen, Höhlen, Brücken) und Wasser werden unterschieden.
 - **Kataloge der Orte** (141.793 Ziele): NPCs (27.606: Questgeber, Händler, Lehrer, Flugmeister, Gastwirte, Bankiers, Auktionatoren und mehr), Kreaturen (62.367 Monster und 18.390 weitere Kreaturen) sowie Spielobjekte (33.374: Truhen, Kräuter- und Erzadern, Ambosse, Schmieden und mehr) und 56 Briefkästen. Jedes Ziel hat eine Position, einen englischen und einen deutschen Namen und, wo bekannt, eine Höhe.
 - **Transit und Übergänge** (235 dynamische Ziele): Dungeon-Eingänge, Portale, Aufzüge, Schiffs- und Zeppelinanleger, die Haltestellen der Tiefenbahn, der Tauchpunkt der Ruinen von Blackfathom und 140 empfohlene Übergänge zwischen benachbarten Gebieten.
+- **Angelplätze** (788 dynamische Ziele in 45 Gebieten): Orte zum Stehen und Angeln, zwei bis vier je Gewässer, am Ufer, auf einem Steg oder im flachen Wasser, mit der Richtung zum Wasser. Gebiete ohne Angelplätze sind die Tiefenbahn, Eisenschmiede, Unterstadt, Ödland, die Verwüsteten Lande und Teufelswald.
 - **Nähte zwischen Gebieten** (3.318 Nähte zwischen 63 Paaren benachbarter Gebiete): kurze begehbare Verbindungsstellen, über die eine Route eine Gebietsgrenze überschreitet, zu Land und durchs Wasser.
 - **Fraktionsposten.** In 41 Gebieten sind die Posten und Hauptstädte von Allianz und Horde im Netz markiert, damit ein Routenplaner Spieler aus feindlichen Siedlungen heraushalten kann.
 
@@ -142,7 +143,7 @@ Die bekannten Lücken, offen benannt:
 - **Nur zu Fuß.** Schiffe, Zeppeline, Skyboote, die Tiefenbahn und Flugrouten sind nicht Teil einer Route. Ihre Anleger und Wartepunkte sind Ziele, sodass ein Spieler zum Anleger geführt wird und das Fahrzeug selbst besteigt. In ein Portal oder einen Auslöser zu laufen und mit einem Aufzug zu fahren zählt als Gehen.
 - **Keine Innenräume von Dungeons, Schlachtzügen und Schlachtfeldern.** Es gibt 20 Dungeon-Eingangsziele für 15 Dungeons; das Innere gibt es nicht. Einige Eingänge fehlen: Für die Höhlen des Wehklagens, Razorfen Downs und Zul'Farrak gibt es zum Beispiel kein Eingangsziel.
 - **Die Ruinen von Gilneas sind nicht enthalten.** Das Gebiet hat im Spielclient kein Gelände.
-- **Manche Orte sind nicht erreichbar.** Dalaran im Alteracgebirge ist nicht erreichbar (magische Barriere). Einige Orte im Shatterspear Vale (Dunkelküste) liegen in einem abgeschlossenen Teil des Wassers und sind nicht erreichbar. Nicht erreichbare Ziele stehen nicht in den Katalogen.
+- **Manche Orte sind nicht erreichbar.** Dalaran im Alteracgebirge ist erreichbar, aber drei Personen in der Stadt (Conjurer Weinhaus, Fuzz und Archmage Ansirem Runeweaver) sind nicht erreichbar. Einige Orte im Shatterspear Vale (Dunkelküste) liegen in einem abgeschlossenen Teil des Wassers und sind nicht erreichbar. Nicht erreichbare Ziele stehen nicht in den Katalogen.
 - **Wasser ist zweidimensional.** Ein Gewässer hat eine Oberfläche; es gibt keine Tauchrouten in überflutete Höhlen. Die einzige Ausnahme ist der Tauchübergang an den Ruinen von Blackfathom an der Dunkelküste, ein Punktepaar, das wie ein Portal funktioniert („Hier tauchen“ / „Hier auftauchen“).
 - **Manche Ziele sind ungefähr.** 47.880 der 141.793 Ziele (33,8 %) tragen die Markierung „ungefähr“: Ihre Position liegt außerhalb jeder Anschlusszelle und wird an die nächste angebunden. Das Addon sagt dann „ungefähr“ und nennt die Entfernung.
 - **Etagen sind nicht immer eindeutig.** 4.776 Ziele haben keine bekannte Höhe und liegen über mehreren Etagen; die Daten nennen die möglichen Etagenhöhen, und der Spieler muss wählen. Der Spielclient meldet in der offenen Welt keine brauchbare Spielerhöhe, deshalb können übereinanderliegende Etagen (Treppen, Türme, mehrstöckige Gebäude) am Routenstart mehrdeutig sein.
@@ -167,8 +168,9 @@ Alle Zahlen sind aus den Dateien im Ordner `Forever` dieses Repositorys gezählt
 | – nach Art | 62.367 Monster, 33.374 Spielobjekte, 27.606 NPCs, 18.390 Kreaturen, 56 Briefkästen |
 | – nach Rolle (ein Ziel kann mehrere Rollen tragen) | 3.463 Questgeber, 1.727 Händler, 877 Lehrer, 87 Gastwirte, 61 Flugmeister, 44 Stallmeister, 28 Auktionatoren, 46 Bankiers, 84 Geistheiler, 56 Briefkästen |
 | – Objekte | 14.502 Truhen, 13.572 Kräuter- und Erzadern, 203 Ambosse, 79 Schmieden, 252 Interaktionsobjekte, 220 Questgegenstände |
-| Dynamische Ziele | 235: 140 Gebietsübergänge und 95 Transit-Einrichtungen |
+| Dynamische Ziele | 235 ohne Angelplätze: 140 Gebietsübergänge und 95 Transit-Einrichtungen |
 | – Transit-Einrichtungen | 20 Dungeon-Eingänge, 34 Aufzugsplattformen, 15 Schiffsanleger, 10 Zeppelinanleger, 8 Tiefenbahn-Ziele, 6 Portale, 2 Tauchpunkte |
+| Angelplätze | 788 in 45 Gebieten (779 am Ufer, 9 auf Steg, Kai oder Brücke) |
 | Transit-Verbindungen (Aktionen) | 52: 38 Aufzug, 8 Tiefenbahn, 4 Portal, 1 Tauchen, 1 Auftauchen |
 | Größtes Gebiet nach Wegpunkten | Ashenvale: 53.517 Wegpunkte, 100.941 Verbindungen |
 | Größte Datei | The Barrens, `navdata.lua`: 2,59 MB |
@@ -179,7 +181,7 @@ Alle Zahlen sind aus den Dateien im Ordner `Forever` dieses Repositorys gezählt
 | Erreichbare Zielgruppen | in jedem Gebiet mindestens 95 %; niedrigster Wert 95,0 % (Undercity), 23 Gebiete bei 99 % oder mehr, 7 Gebiete bei 100 % |
 | Ziele, die am Hauptnetz anliegen | 141.709 von 141.793 (99,94 %); gezählt mit dem Zielauflöser des Demo-Addons: Das Ziel bindet an einen Wegpunkt im zusammenhängenden Hauptteil seines Gebiets an |
 | Datenumfang | 157 Dateien, 55,2 MB, 331.796 Zeilen Lua |
-| – nach Dateiart | `navdata.lua` 45,0 MB, `logical_targets.lua` 9,3 MB, `dyn_targets.lua` 0,60 MB, 4 Indexdateien |
+| – nach Dateiart | `navdata.lua` 45,0 MB, `logical_targets.lua` 9,3 MB, `dyn_targets.lua` 1,20 MB, 4 Indexdateien |
 
 Eine Zielgruppe sind alle Spawns einer Kreatur oder eines Objekts (zum Beispiel alle Eber eines Gebiets); ein erreichbares Mitglied genügt, damit die Gruppe als erreichbar zählt. Abdeckung und Zielerreichbarkeit sind am ganzen Gebiet gemessen; sie beschreiben diese Ausgabe der Daten und sind keine Garantie für jede einzelne Position der Spielwelt.
 

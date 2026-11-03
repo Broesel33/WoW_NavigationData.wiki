@@ -4,7 +4,7 @@
 
 Diese Seite beschreibt die Dateien im Ordner `Forever` des Repositorys: Ordneraufbau, Koordinaten und Kennungen, das Format der vier Dateiarten, wie Gebiete verbunden sind und wie ein Addon die Daten nutzen kann. Alle Beispiele stammen aus den echten Dateien (lange Zahlenlisten sind mit `...` gekürzt). Zurück zur [Startseite](Home-de); die Nutzerseite beschreibt [Technisches Demo-Addon](Technical-Demo-Addon-de).
 
-**Inhalt:** [1 Ordneraufbau](#1-ordneraufbau) · [2 Koordinaten, Einheiten, Kennungen](#2-koordinaten-einheiten-und-kennungen) · [3 Laden](#3-wie-die-dateien-geladen-werden) · [4 index.lua](#4-indexlua--kontinentindex-und-nähte) · [5 navdata.lua](#5-navdatalua--das-wegpunktnetz) · [6 logical_targets.lua](#6-logical_targetslua--npcs-kreaturen-und-objekte) · [7 dyn_targets.lua](#7-dyn_targetslua--transit-und-gebietsübergänge) · [8 Gebietsübergänge](#8-gebietsübergänge-allgemein) · [9 Nutzung](#9-nutzung-der-daten-laden-binden-routen-führen) · [10 Zusicherungen](#10-qualitätszusicherungen) · [11 Versionen](#11-versionen-und-austausch-der-daten) · [12 Einschränkungen](#12-einschränkungen)
+**Inhalt:** [1 Ordneraufbau](#1-ordneraufbau) · [2 Koordinaten, Einheiten, Kennungen](#2-koordinaten-einheiten-und-kennungen) · [3 Laden](#3-wie-die-dateien-geladen-werden) · [4 index.lua](#4-indexlua--kontinentindex-und-nähte) · [5 navdata.lua](#5-navdatalua--das-wegpunktnetz) · [6 logical_targets.lua](#6-logical_targetslua--npcs-kreaturen-und-objekte) · [7 dyn_targets.lua](#7-dyn_targetslua--transit-gebietsübergänge-und-angelplätze) · [8 Gebietsübergänge](#8-gebietsübergänge-allgemein) · [9 Nutzung](#9-nutzung-der-daten-laden-binden-routen-führen) · [10 Zusicherungen](#10-qualitätszusicherungen) · [11 Versionen](#11-versionen-und-austausch-der-daten) · [12 Einschränkungen](#12-einschränkungen)
 
 ## 1. Ordneraufbau
 
@@ -22,11 +22,11 @@ Jeder Gebietsordner, zum Beispiel `Forever/Kalimdor/Teldrassil/`, enthält diese
 | --- | --- |
 | `navdata.lua` | das Wegpunktnetz: Wegpunkte, Verbindungen, Anschlusszellen, Extras |
 | `logical_targets.lua` | NPCs, Kreaturen und Spielobjekte (kompaktes Format 2) |
-| `dyn_targets.lua` | Transit-Einrichtungen und Gebietsübergänge |
+| `dyn_targets.lua` | Transit-Einrichtungen, Gebietsübergänge und Angelplätze |
 
 Insgesamt sind es 157 Dateien (55,2 MB). Ein „Kontinent“ ist in diesem Aufbau ein Ordner mit einer `index.lua`. Die Östlichen Königreiche sind die native Karte 0, Kalimdor ist die native Karte 1. Die Tiefenbahn (native Karte 369) und die Insel Zephras (native Karte 2991) haben eigene Karten und sind deshalb Kontinente mit je einem einzigen Gebiet.
 
-Gebietsordner heißen nach dem englischen Gebietsnamen ohne Leer- und Satzzeichen (`TheBarrens`, `UnGoroCrater`, `Shendralas`). Der Ordnername ist nicht immer gleich dem Anzeigenamen: Sturmwind (Stormwind City) liegt im Ordner `Stormwind`, der Wald von Elwynn (Elwynn Forest) in `Elwynn`. Maßgeblich für die Zuordnung von Ordner und Gebiet ist das Feld `dir` im Kontinentindex. Alle drei Gebietsdateien sind immer vorhanden; ein Gebiet ohne Transitpunkte hat eine `dyn_targets.lua` mit leerer oder kurzer Zielliste.
+Gebietsordner heißen nach dem englischen Gebietsnamen ohne Leer- und Satzzeichen (`TheBarrens`, `UnGoroCrater`, `Shendralas`). Der Ordnername ist nicht immer gleich dem Anzeigenamen: Sturmwind (Stormwind City) liegt im Ordner `Stormwind`, der Wald von Elwynn (Elwynn Forest) in `Elwynn`. Maßgeblich für die Zuordnung von Ordner und Gebiet ist das Feld `dir` im Kontinentindex. Alle drei Gebietsdateien sind immer vorhanden; ein Gebiet ohne Transitpunkte und Angelplätze hat eine `dyn_targets.lua` mit leerer oder kurzer Zielliste.
 
 Die Gebiets-ID (die Zahl, die die Daten verwenden) und der Ordner jedes Gebiets:
 
@@ -439,14 +439,17 @@ Ein Ziel trägt keine Wegpunkt-ID und keinen Abstand zum Netz. Die Daten sagen, 
 
 **Ein Ziel an das Netz anbinden.** Ziele sind keine Wegpunkte. Ein Nutzer findet die Anschlusszelle über der Zielposition, deren Höhenband zum `z` des Ziels passt (mit Toleranz), nimmt einen ihrer Anschlüsse (Wegpunkt oder Verbindungspunkt) als Ziel und routet dorthin. Enthält keine Zelle die Position, wird die nächste Zelle innerhalb eines Radius genommen und das Ziel als ungefähre Position gemeldet. Das Demo-Addon verwendet diese Standardwerte: ein Suchradius von 30 yd um ein Ziel, eine Höhentoleranz von 3 yd (6 yd als zweiter Versuch) und 3 yd um die Startposition.
 
-## 7. dyn_targets.lua – Transit und Gebietsübergänge
+## 7. dyn_targets.lua – Transit, Gebietsübergänge und Angelplätze
 
-Der dynamische Katalog ist eine Liste von Zeilen: eine Kopftabelle mit `layer = "dyn"` (und ohne Feld `format`), dann `DynTargets.targets` mit einer Tabelle benannter Felder je Ziel, dann `WVN7Dyn[zoneId] = DynTargets`. Der Kopf trägt `schema`, `layer`, `zoneId`, `coordinateSpace` und Hashfelder. Jede Zeile hat die Felder `id`, `kind`, `type`, `category`, `nameEn`, `nameDe`, `searchAliases`, `nativeMapId`, `coordinateSpace`, `x`, `y`, `z`, `zStatus`, `availability` und `entry`; das Feld `source` ist ein Verwaltungsdatensatz, den ein Nutzer ignorieren sollte. Alle 235 Zeilen haben `availability="static"` und eine bekannte Höhe. Es gibt zwei Arten:
+Der dynamische Katalog ist eine Liste von Zeilen: eine Kopftabelle mit `layer = "dyn"` (und ohne Feld `format`), dann `DynTargets.targets` mit einer Tabelle benannter Felder je Ziel, dann `WVN7Dyn[zoneId] = DynTargets`. Der Kopf trägt `schema`, `layer`, `zoneId`, `coordinateSpace` und Hashfelder. Jede Zeile hat die Felder `id`, `kind`, `type`, `category`, `nameEn`, `nameDe`, `searchAliases`, `nativeMapId`, `coordinateSpace`, `x`, `y`, `z`, `zStatus`, `availability` und `entry`; das Feld `source` ist ein Verwaltungsdatensatz, den ein Nutzer ignorieren sollte. Alle Zeilen haben `availability="static"` und eine bekannte Höhe; die Zeilen der Angelplätze haben kein `entry`. Es gibt drei Arten:
 
 | Art | Anzahl | Bedeutung |
 | --- | ---: | --- |
 | `transit_facility` | 95 | Eine Einrichtung, um woanders hinzukommen (mit einer `facilityKind`, unten). |
 | `zone_transition` | 140 | Ein Übergang in ein Nachbargebiet. |
+| `fishing_spot` | 788 | Ein Platz zum Stehen und Angeln (unten). |
+
+Die Anzahlen der ersten beiden Arten und der `facilityKind`- und `positionBasis`-Werte unten enthalten die Angelplätze nicht.
 
 | facilityKind | Anzahl | Bedeutung |
 | --- | ---: | --- |
@@ -516,10 +519,41 @@ Ein Portal zum Hineingehen (gekürzt):
 | `tram_dock` | 4 | Wartebereich der Tiefenbahn (Parameter: die Richtung) |
 | `dive_entry`, `dive_exit` | 1 + 1 | „Hier tauchen“ / „Hier auftauchen“ |
 | `zone_transition` | 140 | Übergang in ein Nachbargebiet (Parameter: der Nachbar) |
+| `fishing_spot_shore` | 779 | Angelplatz am Ufer (Parameter: das Gebiet des Wurfpunkts) |
+| `fishing_spot_structure` | 9 | Angelplatz auf einem Steg, Kai oder einer Brücke über tiefem Wasser (Parameter: das Gebiet des Wurfpunkts) |
 
 `nameAreaId` (eine AreaTable-ID) oder `nameMapId` (eine Karten-ID) nennt den Ort; `nameParam` ist der englische Name als Ausweichwert. `nameSuffix = {key, value}` kommt dazu, wenn zwei Ziele eines Gebiets gleich gesprochen würden: `key` ist `"lower"` oder `"upper"` für zwei Etagen, `"z"` mit einer Höhe oder `"number"` mit einer laufenden Nummer. Das Demo-Addon hat die Textvorlagen in seiner `Localization.lua`. `nameEn` und `nameDe` enthalten fertige Texte; die fertigen Namen der `zone_transition`-Ziele lauten in beiden Sprachen „Übergang <Gebiet>“, den gesprochenen Text daher aus `nameKey` und `nameParam` bilden.
 
 **Gebietsübergänge (`kind = "zone_transition"`).** Ein solches Ziel ist der empfohlene Ort, an dem ein Spieler von einem Gebiet in ein Nachbargebiet geht: eine Position `(x, y, z)` an einem Übergang. Es nennt den Nachbarn mit `nameParam` und `nameAreaId`. Ist der Übergang eine Naht (112 der 140 Ziele), ist `seamId` die ID dieser Naht im Index. Die Position markiert den Ort, an dem die meisten Routen zwischen den beiden Gebieten hindurchführen (`positionBasis` `"seam_route_majority"`, 112 Ziele), oder die Mitte der erreichbaren Gateways (`"gateway_centre_of_reachable"`, 28 Ziele). Die Zusatzfelder `gateways`, `gatewayCount`, `reachableGateways`, `roadShare`, `seamPairs`, `seamRoutes`, `seamTied`, `chosenGateway` und `gatewayDistance` beschreiben den Übergang genauer; ein Nutzer braucht sie nicht.
+
+**Angelplätze (`kind = "fishing_spot"`).** Ein Angelplatz ist ein Platz zum Stehen und Angeln. Die Daten enthalten 788 Plätze in 45 Gebieten; die Tiefenbahn, Eisenschmiede, Unterstadt, Ödland, die Verwüsteten Lande und Teufelswald haben keine. Jedes befischbare Gewässer hat zwei bis vier Plätze, mindestens 40 yd voneinander entfernt, damit zwei Plätze nie ins selbe Wasser werfen. Die Position `(x, y, z)` ist der Standpunkt: fester Boden am Ufer oder auf einem Steg, Kai oder einer Brücke. Waten im flachen Wasser ist erlaubt, Schwimmen nicht. In Richtung des Wassers ist die ganze Strecke von `fishingCastMin` bis `fishingCastMax` Yards vom Standpunkt (10 und 20 yd, die Wurfweite) Wasser. Ein Angelplatz hat keine Wegpunkt-ID und keinen Erfassungsdatensatz; ein Nutzer bindet den Standpunkt wie jedes andere Ziel über die Position an.
+
+Die Zeile enthält den Wasserpunkt nicht. Ein Nutzer rechnet ihn als Standpunkt plus `(fishingDirX, fishingDirY)` mal `fishingPreviewDistance` (15 yd, die Mitte der Wurfweite). Der Wasserpunkt dient nur der Orientierung und ist nie ein Laufziel: WowVision dreht den Spieler mit der Taste I zu ihm, und nach der Ankunft ertönt ein Richtungston vom Wasser her.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `kind`, `type`, `category` | `"fishing_spot"`, `"fishing_spot"` und `{"fishing_spot"}`. |
+| `id` | `fishing_spot:<x>:<y>`: der auf ganze Yards gerundete Standpunkt. |
+| `fishingDirX`, `fishingDirY` | Ein Einheitsvektor in der Weltebene vom Standpunkt zum Wasser (vier Dezimalen). |
+| `fishingPreviewDistance` | Der Abstand vom Standpunkt zum Wasserpunkt, 15 yd. |
+| `fishingCastMin`, `fishingCastMax` | Die Wurfweite, 10 und 20 yd. |
+| `nameKey`, `nameAreaId`, `nameParam` | `fishing_spot_shore` oder `fishing_spot_structure` (ein Standpunkt auf Steg, Kai oder Brücke über tiefem Wasser); das Gebiet des Wurfpunkts als AreaTable-ID, damit der Nutzer seinen Namen in der Sprache des Spielers spricht; der englische Gebietsname als Ausweichwert (der Gebietsname, wenn das Gebiet keinen hat). |
+| `nameSuffix` | `{key = "number", value = n}`, wenn mehrere Plätze eines Gebiets gleich gesprochen würden. Die Nummern laufen von Norden nach Süden. |
+| `nameEn`, `nameDe` | Fertige Texte ohne die Nummer: „Fishing spot on the shore: <Gebiet>“ oder „Fishing spot on pier or quay: <Gebiet>“, auf Deutsch „Angelplatz am Ufer: <Gebiet>“ oder „Angelplatz auf Steg oder Kai: <Gebiet>“. |
+| `searchAliases` | `"Angelplatz"`, `"Angeln"`, `"fishing"`, `"fishing spot"`. |
+
+Ein Angelplatz (gekürzt; der Datensatz `source` ist weggelassen):
+
+```lua
+{["availability"]="static",["category"]={"fishing_spot"},["coordinateSpace"]="world",
+ ["fishingCastMax"]=20.0,["fishingCastMin"]=10.0,["fishingDirX"]=0.9397,["fishingDirY"]=0.342,
+ ["fishingPreviewDistance"]=15.0,["id"]="fishing_spot:10424:1635",["kind"]="fishing_spot",
+ ["nameAreaId"]=266,["nameDe"]="Angelplatz am Ufer: Wellspring Lake",
+ ["nameEn"]="Fishing spot on the shore: Wellspring Lake",["nameKey"]="fishing_spot_shore",
+ ["nameParam"]="Wellspring Lake",["nameSuffix"]={["key"]="number",["value"]=3},["nativeMapId"]=1,
+ ["searchAliases"]={"Angelplatz","Angeln","fishing","fishing spot"},["type"]="fishing_spot",
+ ["x"]=10424.05,["y"]=1634.75,["z"]=1285.13,["zStatus"]="known"}
+```
 
 ## 8. Gebietsübergänge allgemein
 
@@ -586,7 +620,7 @@ Bei der Aktualisierung der eigenen Kopie der Daten den ganzen Ordner `Forever` e
 - **Wasser ist zweidimensional.** Ein Gewässer hat eine Oberfläche, und es gibt keine Tauchrouten in überflutete Höhlen. Die einzige Ausnahme ist der Tauchübergang an den Ruinen von Blackfathom an der Dunkelküste.
 - **Keine Innenräume von Dungeons und Schlachtzügen.** Die Tiefenbahn ist die einzige Instanzkarte. Dungeon-Eingänge gibt es für 15 Dungeons; Eingänge einiger Dungeons (zum Beispiel Höhlen des Wehklagens, Razorfen Downs, Zul'Farrak) fehlen.
 - **Die Ruinen von Gilneas sind nicht enthalten:** Der Client hat kein Gelände für sie.
-- **Manche Orte sind nicht erreichbar:** Dalaran im Alteracgebirge (eine magische Barriere).
+- **Manche Orte sind nicht erreichbar:** drei Personen in Dalaran im Alteracgebirge (Conjurer Weinhaus, Fuzz und Archmage Ansirem Runeweaver) stehen nicht im Katalog. Die Stadt selbst ist erreichbar.
 - **Manche Ziele sind nur ungefähr.** Ein Ziel, dessen Position außerhalb jeder Anschlusszelle liegt, wird an die nächste Zelle angebunden (im Demo-Addon bis zu 30 yd entfernt) und als ungefähr gemeldet. Ein Ziel ohne bekannte Höhe über mehreren Etagen braucht eine Etagenwahl.
 - **Kreaturendaten.** Kreaturen tragen meist keine Rolle (Kategorie `npc_or_mob`), und ihr deutscher Name fällt auf den englischen zurück, wenn keiner bekannt ist. Kreaturenpositionen sind Spawnpunkte; Kreaturen bewegen sich.
 - **Die Spielerhöhe.** Ein Nutzer kann sich nicht darauf verlassen, dass das Spiel die Höhe des Spielers in der offenen Welt meldet; übereinanderliegende Etagen (Treppen, Türme, mehrstöckige Gebäude) können daher mehrdeutig sein.

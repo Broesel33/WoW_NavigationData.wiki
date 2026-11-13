@@ -10,22 +10,25 @@ Diese Seite beschreibt das Demo-Addon `DemoAddon/WowVisionNavigation`: seine Dat
 
 Das Addon liest nur den Spielzustand und steuert den Charakter nie (Bewegung und Interaktion werden vom Addon nie ausgelöst; die einzige Wirkung auf den Charakter ist die optionale Ausrichtung mit der Taste I, die die Kamera dreht und ihre Blickrichtung an den Charakter übergibt).
 
-`WowVisionNavigation.toc` deklariert `## Interface: 50504, 16001` (ein Client ignoriert den Eintrag, der nicht zu ihm passt; die Daten beschreiben WoW Forever, Interface 16001), `## SavedVariables: WowVisionNavigationDB` und `## OptionalDeps: Questie`. Die `.toc` listet die Lua-Dateien in dieser Reihenfolge und danach jede Datendatei unter `maps/` auf (157 Zeilen: die vier Kontinentindizes und die drei Dateien jedes der 51 Gebiete):
+`WowVisionNavigation.toc` deklariert `## Interface: 50504, 16001` (ein Client ignoriert den Eintrag, der nicht zu ihm passt; die Daten beschreiben WoW Forever, Interface 16001), `## SavedVariables: WowVisionNavigationDB` und eine optionale Abhängigkeit von einem Partner-Addon. Die `.toc` listet die Lua-Dateien in dieser Reihenfolge und danach jede Datendatei unter `maps/` auf (157 Zeilen: die vier Kontinentindizes und die drei Dateien jedes der 51 Gebiete):
 
 | Datei | Zeilen | Aufgabe |
 | --- | ---: | --- |
-| `Localization.lua` | 933 | Alle Spielertexte auf Deutsch und Englisch, Befehlsaliase, gesprochene Namen dynamischer Ziele. |
-| `TargetCatalog.lua` | 563 | Die Kataloge der Gebiete des aktiven Kontinents: Prüfung der kompakten logischen Kataloge (`ValidateCatalog`, `ExpandCatalog`), Umwandlung von Zeilen in eine Tabelle je Ziel bei Bedarf (`Materialize`), Durchsuchen der kompakten Zeilen für die Suche (`Scan`, `Nearest`), Provider. Es lehnt jedes andere Format eines logischen Katalogs ab. |
-| `TargetResolver.lua` | 237 | Bindet ein Ziel an die Anschlusszellen: exakt, ungefähr oder mehrdeutig (Höhenbänder, Etagen). |
-| `TargetProviders.lua` | 54 | Live-Ziele: die eigene Leiche und Gruppenmitglieder. |
+| `Localization.lua` | 1.050 | Alle Spielertexte auf Deutsch und Englisch, Befehlsaliase, gesprochene Namen dynamischer Ziele. |
+| `TargetCatalog.lua` | 611 | Die Kataloge der Gebiete des aktiven Kontinents: Prüfung der kompakten logischen Kataloge (`ValidateCatalog`, `ExpandCatalog`) einschließlich der Knotennummern `n` und `navFingerprint`, Umwandlung von Zeilen in eine Tabelle je Ziel bei Bedarf (`Materialize`), Durchsuchen der kompakten Zeilen für die Suche (`Scan`, `Nearest`), Provider. Es lehnt jedes andere Format eines logischen Katalogs ab. |
+| `TargetResolver.lua` | 450 | Bindet ein Ziel an seinen festen Knoten oder, ohne einen, an die Anschlusszellen: exakt, ungefähr oder mehrdeutig (Höhenbänder, Etagen). Fragt nach einer Etage nur dort, wo der Spieler eine Wahl hat. |
+| `TargetProviders.lua` | 56 | Live-Ziele: die eigene Leiche und Gruppenmitglieder. |
 | `TargetSelection.lua` | 112 | Die Wahl eines Ziels: Beschreibungen, Etagenwahl, die Befehle `radius`, `tolerance`, `level`, `corpse`, `group`. |
-| `NavNetwork.lua` | 1611 | Dekodierer, Graph über die Gebiete, Nähte, Anschlusszellen, A*-Suche, Fraktionsvermeidung. |
-| `Guidance.lua` | 157 | Ankunft an einem Wegpunkt, Torlinie, Winkelhalbierende, Höhe entlang einer Verbindung, lokaler Wiedereintritt. Reine Funktionen auf dem Netz. |
-| `WowVisionNavigation.lua` | 4696 | Die Spielanbindung: Gebietserkennung und -laden, die Live-Führungsschleife, Töne, Behandlung von Blockaden, die Zielfenster, Questnavigation, die `/vn`-Befehle, Ereignisse. |
-| `ActionNavigation.lua` | 212 | Gerichtete Transitaktionen (Portale, Aufzüge, Tiefenbahn, Tauchen): Phasen und Bestätigung. |
-| `DockNavigation.lua` | 261 | Wartepunkte von Anlegern und Plattformen, der Einstiegs-Orientierungspunkt. |
+| `NavNetwork.lua` | 2.041 | Dekodierer, Graph über die Gebiete, Nähte, Anschlusszellen, A*-Suche, Fraktionsvermeidung, der feste Knoten eines Ziels über seine Koordinaten (`TargetNodeAt`). |
+| `Guidance.lua` | 226 | Ankunft an einem Wegpunkt, Torlinie, Winkelhalbierende, Höhe entlang einer Verbindung, Höhenhinweis, höhenbewusste Ankunft, lokaler Wiedereintritt. Reine Funktionen auf dem Netz. |
+| `WowVisionNavigation.lua` | 4.947 | Die Spielanbindung: Gebietserkennung und -laden, die Live-Führungsschleife, Töne, Behandlung von Blockaden, die Zielfenster, Questnavigation, die `/vn`-Befehle, Ereignisse. |
+| `ActionNavigation.lua` | 297 | Gerichtete Transitaktionen (Portale, Aufzüge, Tiefenbahn-Eingänge, Tauchpunkte, Windbrücke): Phasen und Bestätigung; die Ankunft eines Teleports ohne Höhe. |
+| `DockNavigation.lua` | 354 | Anleger und ihre Punkte an Bord (das Anlegermodell ohne Wartekreis), Wartepunkte von Aufzugsplattformen. |
+| `FishingNavigation.lua` | 125 | Angelplätze: der Wasserpunkt vor dem Standpunkt (nur zur Orientierung), der Ankunftstext und der Richtungston. |
 | `TransitActivation.lua` | 52 | Hineingehen-Auslöser: der Punkt, von dem aus hineinzugehen ist, und der Erfassungsradius. |
 | `Sounds/` | – | Die Hinweistöne (Abschnitt 9): 2.280 Dateien. |
+
+Der Ordner `DemoAddon/tests/` enthält die Tests des Addons (Lua 5.1 über das Python-Paket lupa, mit Attrappen der Spielschnittstelle, ohne Spiel); `run_all.py` führt sie nacheinander aus (`--fast` lässt den Test mit echten Gebietsdaten aus).
 
 ## 2. Datenfluss
 
@@ -39,7 +42,7 @@ navdata.lua --> Rohtabellen WVN7[zoneId]      (beim Anmelden, kompakt gehalten)
               Extras (Tore, Abzweige, Nähte, Aktionen), Anschlusszellen
                      |
    Spielerposition --+-- Start binden  (Zelle -> Anschluss, Verbindungspunkt -> vorübergehender Wegpunkt)
-   Ziel (Katalog)  --+-- Ziel binden   (Auflöser: exakt / ungefähr / mehrdeutig)
+   Ziel (Katalog)  --+-- Ziel binden   (fester Knoten, sonst Auflöser: exakt / ungefähr / mehrdeutig)
                      |
                      v
               A* über die Vereinigung aller dekodierten Gebiete (Verbindungen, Nähte, erlaubte Aktionen)
@@ -72,6 +75,8 @@ navdata.lua --> Rohtabellen WVN7[zoneId]      (beim Anmelden, kompakt gehalten)
 
 **Die geprüften Anschlüsse vergleichen.** `CertifiedBindings` listet für einen Punkt innerhalb seiner Zelle die Anschlüsse, bei denen das Bit des Feldes des Punktes in der Feldmaske gesetzt ist (zuerst die Wahl der Feldmaske, dann die übrigen nach Abstand). Für einen Punkt außerhalb der Zelle (eine Annäherung) oder ohne einen solchen Anschluss enthält die Liste nur die Wahl. Anschlüsse von Nachbarzellen und Anschlüsse ohne das Bit gehören nie dazu, weil der Weg zu ihnen nicht belegt ist. `Route` nimmt diese Listen als `startPool` und `targetPool` und sucht von allen Startanschlüssen gleichzeitig: Der Weg vom Spieler zum Anschluss ist seine Anfangskosten, der Weg vom Zielanschluss zum Zielpunkt kommt am Ende hinzu. Das billigste Paar gewinnt; bei gleichen Kosten entscheidet die Reihenfolge der Liste. Das Ergebnis nennt das Paar (`startBinding`, `targetBinding`). Die Meidung feindlicher Posten öffnet die Posten aller Kandidaten; die Ansage bezieht sich auf das gewählte Paar.
 
+**Der eigene Knoten eines Ziels.** Ein logisches Ziel wird zuerst an seinen festen Knoten gebunden (`NavNetwork.TargetNodeAt`): den Knoten, dessen x und y innerhalb von 0,05 yd um das Ziel liegen und dessen Höhe passt (innerhalb der Höhentoleranz; ein Wasserknoten enthält alles unter seiner Oberfläche) oder, wo die Zeile `n` trägt und die Navdaten des Gebiets den Fingerabdruck des Katalogs haben, den Knoten `n`. Die Route endet genau auf diesem Knoten. Ohne Knoten werden die nächsten Wegpunkte innerhalb des Suchradius in der Höhe des Ziels versucht (die letzte Gerade ist ungeprüft: „ungefähr“), und nur wenn keiner von ihnen eine Route hat, entscheiden die Anschlusszellen wie in Abschnitt 6 beschrieben.
+
 **Derselbe Link.** Sind Start und Ziel Linkpunkt-Anschlüsse desselben Links, ist die Route das Stück dieses Links zwischen ihnen: zwei Wegpunkte, bei zusammenfallenden Punkten einer. Das gilt, wenn die Richtung des Links das Stück erlaubt und auf dem Link keine Kantenstrafe liegt; sonst läuft die Suche wie gewohnt.
 
 **Die Suche.** `NavNetwork.Route` führt A* über die Vereinigung aller dekodierten Gebiete aus. Nachbargebiete werden dekodiert, wenn die Suche sie über eine Naht oder eine Aktion betritt.
@@ -80,14 +85,14 @@ navdata.lua --> Rohtabellen WVN7[zoneId]      (beim Anmelden, kompakt gehalten)
 | --- | --- |
 | Verbindung, in ihrer erlaubten Richtung | `(Länge + HOP_COST) * Faktor`, mit `HOP_COST` = 15 yd (der Wegpunkt, den der Spieler ansteuern muss; Teilverbindungen zu Nahtpunkten, Nähte und Aktionen tragen ihn nicht). Faktor 1 für gewöhnliche Verbindungen, 1,5 für FINE-Verbindungen, `1,5 * (1 + p/100)` für Schwimmverbindungen. |
 | Naht, in beide Richtungen | die Kosten des Nahtdatensatzes; Wassernähte mal `(1 + p/100)` |
-| Aktion | die Kosten der Aktion, wenn erlaubt: Gehen-Aktionen (Hineingehen-Portale und -Auslöser, Aufzüge) sind erlaubt; ein Fahrzeug zu besteigen nicht (`WalkingAction`) |
+| Aktion | die Kosten der Aktion, wenn erlaubt: Gehen-Aktionen (Hineingehen-Portale und -Auslöser, angeklickte Portale, die Tauch- und Auftauch-Aktionen, die Windbrücke, Aufzüge) sind erlaubt; ein Fahrzeug zu besteigen nicht (`WalkingAction`). Eine Aktion mit Fraktion wird nur für einen Spieler dieser Fraktion verwendet. |
 | Gesperrte Kante | plus 1000 yd auf der Kante zwischen den letzten beiden Wegpunkten, wenn der Spieler mit `/vn new` neu berechnet (siehe Abschnitt 5) |
 
 `p` ist die Komfortstufe (Standard 60, Bereich 0 bis 300, `/vn comfort`). Jede Route wird in zwei Durchläufen gesucht: (a) mit den obigen Kosten und (b) mit dem Straßenfaktor `1 / (1 + p/100)` auf Straßenverbindungen. Durchlauf (b) gewinnt, wenn seine geometrische Länge höchstens das `1 + p/100`-fache der Länge von Durchlauf (a) beträgt; bei `p = 0` gibt es keinen Durchlauf (b). Als Schätzfunktion dient die Luftlinie, solange keine billige Teleportaktion geladen ist. Das Ergebnis enthält den Wegpunktpfad, die Kanten (Verbindungen mit Flaggen, Nähte, Aktionen, Teilverbindungen), die geometrische Länge und den verwendeten Durchlauf.
 
 **Fraktionsvermeidung.** Bei bekannter Spielerfraktion (`UnitFactionGroup`) behandelt die Suche zuerst die in `W.factions` als feindlich markierten Wegpunkte als gesperrt (zusammenhängende feindliche Wegpunkte bilden eine Gruppe). Eine Gruppe, die Start oder Ziel enthält, ist offen. Gibt es ohne feindlichen Wegpunkt keine Route, führt die Route hindurch und das Addon warnt; eine Route scheitert nie an einem Posten. `/vn outposts on|off` schaltet die Vermeidung um.
 
-**Nach der Suche.** `SteeringTargets` entfernt einen BRANCH-Wegpunkt, den die Route nur über beide Hälften seiner geteilten Verbindung durchläuft. Enthält die Route eine Aktion, wird zuerst die Route bis zum Aktionswegpunkt geführt; nachdem die Aktion bestätigt und die Ankunft nachgewiesen ist, geht das Addon vom Ankunftswegpunkt aus weiter. Der Endpunkt eines Katalogziels wird als virtueller Punkt an der genauen Zielposition angehängt, außer das Ziel ist eine bescheinigte Interaktion (Anleger, Hineingehen-Auslöser). Die Ansage „Route zu '...' gestartet (N Wegpunkte)“ zählt die Steuerziele einschließlich dieses Endpunkts.
+**Nach der Suche.** `SteeringTargets` entfernt einen BRANCH-Wegpunkt, den die Route nur über beide Hälften seiner geteilten Verbindung durchläuft. Enthält die Route eine Aktion, wird zuerst die Route bis zum Aktionswegpunkt geführt; nachdem die Aktion bestätigt und die Ankunft nachgewiesen ist, geht das Addon vom Ankunftswegpunkt aus weiter. Bei einem Ziel ohne festen Knoten wird der Endpunkt als virtueller Punkt an der genauen Zielposition angehängt; ein Ziel mit festem Knoten, ein Anleger und ein Hineingehen-Auslöser enden auf ihrem Knoten. Die Ansage „Route zu '...' gestartet (N Wegpunkte)“ zählt die Steuerziele einschließlich dieses Endpunkts.
 
 ## 5. Führung
 
@@ -103,6 +108,8 @@ Der Endpunkt an der Zielposition gilt innerhalb von 1,5 yd als erreicht. Bei ein
 
 **Höhe.** Das Spiel meldet in der offenen Welt keine brauchbare Spielerhöhe, deshalb arbeitet das Addon mit dem waagerechten Abstand und führt einen Routenzustand: Die Höhe entlang der aktuellen Verbindung wird linear zwischen ihren Endpunkten interpoliert, die zuletzt angesteuerten Wegpunkte (Ebene des Routenzustands) entscheiden unter übereinanderliegenden Zellen, und die zuletzt bekannte Höhe wählt ein Band, bevor der Spieler gefragt wird (`/vn level`). Ein Sturz oder eine gemessene Abweichung über 4 yd markiert die Höhe als unsicher. Im Wasser gibt es keine Höhe.
 
+**Höhenhinweis und höhenbewusste Ankunft.** Beim Start einer Route und noch einmal im Ankunftstext vergleicht das Addon die Höhe des Ziels mit der Höhe des letzten Wegpunkts der Route; liegt das Ziel mehr als die Höhentoleranz (Standard 3 yd, `/vn tolerance`) darüber oder darunter, fügt es „Ziel liegt erhöht, etwa N Yards.“ oder „Ziel liegt tiefer, etwa N Yards.“ hinzu (immer an). Die optionale höhenbewusste Ankunft (`/vn stockwerk an|aus`, Standard aus) greift dort, wo eine zweite begehbare Ebene direkt über oder unter dem Ziel liegt (Höhenbänder der Zellen an X/Y des Ziels): Die Ankunft nennt dann das Stockwerk des Ziels (unten, oben, auf einer mittleren Ebene) und zählt nicht, solange die geschätzte Höhe eindeutig auf die andere Ebene zeigt; das Addon sagt das.
+
 **Lokaler Wiedereintritt** (`Guidance.Reenter`). Steht der Spieler in einer Anschlusszelle, deren Anschluss ein späterer Punkt der laufenden Route ist, mit gesetztem Feldbit des Spielers und einem Punkt, der näher ist als der aktuelle Wegpunkt, setzt die Route dort fort (keine Neuberechnung). Der Ton `rerouted` erklingt.
 
 **Behandlung von Blockaden.** Versucht der Spieler zu gehen, bewegt sich aber nicht (weniger als 1 yd in 0,5 s), erklingt ein kurzer Hinweiston des Spiels (höchstens alle 0,5 s). Bewegt sich der Spieler, ohne dem Wegpunkt näherzukommen (weniger als 2 yd Annäherung in 10 s, obwohl mindestens 5 yd gegangen wurden), beginnt dieselbe Behandlung. Nach 1,5 s ununterbrochener Blockade schreibt das Addon einmal je Episode einen Eintrag in `blockageTelemetry` (Position, Kante, Abstand, Blickrichtung, Geschwindigkeit) und versucht in dieser Reihenfolge: den lokalen Wiedereintritt (oben) und, an einer Tür, den Rückfall um einen Wegpunkt (unten). Sonst behält es nur die Telemetrie. Eine neue Route wird nie automatisch berechnet: `/vn new` berechnet von der aktuellen Position neu und legt für den Rest der Route einen Aufschlag von 1000 yd auf die Kante zwischen den letzten beiden Wegpunkten.
@@ -113,25 +120,29 @@ Der Endpunkt an der Zielposition gilt innerhalb von 1,5 yd als erreicht. Bei ein
 
 ## 6. Ziele
 
-**Katalog.** Die logischen Kataloge der Gebiete des aktiven Kontinents werden bei der Aktivierung des Kontinents geprüft und in kompakter Form gehalten. Zeilen werden nur bei Bedarf zu Tabellen. Eine Tabelle hat `id`, `kind`, `entry`, `nameEn`, `nameDe`, `category`, `searchAliases`, `nativeMapId`, `x`, `y`, `z`, `zStatus`, `availability`, `levels`, `radius`, `approx`. Die dynamischen Kataloge werden als Zeilen so verwendet, wie sie sind. Ein Ziel darf keine Graphbindungen enthalten (der Katalog lehnt Felder wie `nodeId` ab).
+**Katalog.** Die logischen Kataloge der Gebiete des aktiven Kontinents werden bei der Aktivierung des Kontinents geprüft und in kompakter Form gehalten. Zeilen werden nur bei Bedarf zu Tabellen. Eine Tabelle hat `id`, `kind`, `entry`, `nameEn`, `nameDe`, `category`, `searchAliases`, `nativeMapId`, `x`, `y`, `z`, `zStatus`, `availability`, `levels`, `radius`, `approx`, `targetNode` (die Nummer `n`) und `navFingerprint`. Die dynamischen Kataloge werden als Zeilen so verwendet, wie sie sind. Ein Ziel darf keine Graphbindungen enthalten (der Katalog lehnt Felder wie `nodeId` ab).
 
 **Suchfenster** (`/vn`). Das Fenster öffnet sich ohne Liste. Tippen ändert nur den Text; die Eingabetaste sucht und sagt den ersten Treffer an; jede weitere Eingabetaste startet die Route zum markierten Treffer; Pfeiltasten, Pos1 und Ende bewegen sich durch die Liste; Escape schließt. Der Suchtext wird mit dem Namen in beiden Sprachen, den Suchbegriffen, den lokalisierten Kategorienamen und dem Gebietsnamen (lokalisiert und englisch) verglichen, sodass „Zephras“ jedes Ziel der Insel Zephras findet. Es kommen höchstens 1.000 Treffer zurück, die nächsten zuerst; schneidet die Grenze die Liste ab, sagt das Addon, wie viele gezeigt wurden. Jede Auswahl wird für Screenreader in den Chat geschrieben. Ist WowVision installiert, läuft dieselbe Suche in einem WowVision-Fenster (`wowVisionNavigationTargets`) mit dessen eigener Navigation und Sprachausgabe.
 
 **Modi des Fensters.** `/vn` startet eine Route, `/vn here` setzt stattdessen einen Startpunkt (nur Ziele innerhalb von 200 yd), `/vn direct` startet eine freie Orientierung zu genau einem Ziel ohne Route.
 
-**Auflöser** (`TargetResolver:Resolve`). Ein Ziel wird in bis zu drei Stufen gebunden, und eine Stufe zählt nur, wenn einer ihrer Kandidaten geroutet werden kann: (1) Zellen, die den Punkt enthalten und zur Höhe passen (Toleranz 3 yd); (2) Zellen innerhalb des Radius (30 yd), die zur Höhe passen: ein ungefährer Anschluss; (3) bei bekannter Höhe dasselbe mit doppelter Toleranz. `/vn radius` und `/vn tolerance` ändern die beiden Werte. Kandidaten werden zu Höhenbändern gruppiert (ein Band ist höchstens so hoch wie die Toleranz). Bleiben mehrere Bänder übrig und ist die Höhe unbekannt oder passt zu keinem Band, ist das Ergebnis mehrdeutig, und der Spieler wählt mit `/vn level <Nummer>`; ein Ziel mit einer Liste `l` von Etagenhöhen bietet seine Etagen auf dieselbe Weise an. Eine Wasserzelle passt zu jeder Höhe unterhalb ihrer Oberfläche. Das Ergebnis ist `exact`, `approximate` (mit dem Abstand und, wenn bekannt, dem senkrechten Unterschied), `ambiguous` oder `unroutable` (kein Punkt, kein Weg, falsche Karte). Hat der beste Anschluss keine Route vom Start, werden die anderen Anschlüsse der Zelle versucht. Hat die Zelle mehrere geprüfte Anschlüsse, wählt die Suche mit dem Start zusammen das billigste Paar, und dessen Zielanschluss ist der Endpunkt der Route.
+**Auflöser** (`TargetResolver:Resolve`). Ein Ziel eines Katalogs mit `navFingerprint` wird zuerst an seinen festen Knoten gebunden (Abschnitt 4); nur ein Ziel ohne Knoten fällt in die folgenden Stufen. Ein Ziel wird in bis zu drei Stufen gebunden, und eine Stufe zählt nur, wenn einer ihrer Kandidaten geroutet werden kann: (1) Zellen, die den Punkt enthalten und zur Höhe passen (Toleranz 3 yd); (2) Zellen innerhalb des Radius (30 yd), die zur Höhe passen: ein ungefährer Anschluss; (3) bei bekannter Höhe dasselbe mit doppelter Toleranz. `/vn radius` und `/vn tolerance` ändern die beiden Werte. Kandidaten werden zu Höhenbändern gruppiert (ein Band ist höchstens so hoch wie die Toleranz). Bleiben mehrere Bänder übrig und ist die Höhe unbekannt oder passt zu keinem Band, ist das Ergebnis mehrdeutig, und der Spieler wählt mit `/vn level <Nummer>`; ein Ziel mit einer Liste `l` von Etagenhöhen bietet seine Etagen auf dieselbe Weise an. Die Frage wird nur gestellt, wo der Spieler eine Wahl hat: wenn mindestens zwei der angebotenen Etagen vom Start aus erreichbar sind; bei einer erreichbaren Etage geht die Route ohne Frage dorthin, bei keiner sagt das Addon, dass es von hier keine Route gibt. Eine Wasserzelle passt zu jeder Höhe unterhalb ihrer Oberfläche. Das Ergebnis ist `exact`, `approximate` (mit dem Abstand und, wenn bekannt, dem senkrechten Unterschied), `ambiguous` oder `unroutable` (kein Punkt, kein Weg, falsche Karte). Hat der beste Anschluss keine Route vom Start, werden die anderen Anschlüsse der Zelle versucht. Hat die Zelle mehrere geprüfte Anschlüsse, wählt die Suche mit dem Start zusammen das billigste Paar, und dessen Zielanschluss ist der Endpunkt der Route.
 
 **Provider.** `/vn corpse` macht die Kartenposition der eigenen Leiche zum Ziel (über die Weltrechtecke umgerechnet, Höhe unbekannt). `/vn group <Einheit>` macht ein Gruppenmitglied zum Ziel (`party1` bis `party4`, `raid1` bis `raid40` oder `target`); die Position verfällt nach 30 s, und `/vn new` fragt den Client erneut.
 
-**Questgebiete.** `/vn q` führt zum Gebiet der ausgewählten Quest: zuerst das Questgebiet der eigenen Kartendaten des Spiels, als ausdrücklicher Ausweichweg die Questie-Daten (`/vn q questie fix`); `/vn qselect <Nummer>` wählt eine Quest, `/vn qprobe` zeichnet eine Diagnosesonde der Quest-Schnittstellen auf. Die Führung geht zum Gebiet, nicht zu einem einzelnen Monster oder Abgabe-NPC.
+**Angelplätze und Höhlen-Zentralpunkte.** Ein Angelplatz (`FishingNavigation`) ist ein gewöhnliches Ziel auf einem eigenen Knoten. Bei der Ankunft sagt das Addon, wo das Wasser liegt (vorn, links, hinter dir, ...), die Wurfweite und dass die Taste I zum Wasser dreht. Der Wasserpunkt (der Standpunkt plus die Richtung mal die Vorschau-Entfernung) dient nur der Orientierung: nie ein Listeneintrag und nie ein Laufziel. Die Taste I dreht zu ihm, und ein Richtungston erklingt vom Wasser her, bis der Spieler den Platz verlässt (die Scheibe um den Standpunkt, deren Radius der größere von Ankunftsradius und größter Wurfweite ist). Ein Höhlen-Zentralpunkt ist ein gewöhnliches Ziel mit der Kategorie Höhle („Zentralpunkt: <Gebiet>“; suchbar mit „Höhle“ oder „cave“).
+
+**Questgebiete.** `/vn q` führt zum Gebiet der ausgewählten Quest: zuerst das Questgebiet der eigenen Kartendaten des Spiels, als ausdrücklicher Ausweichweg die Questdaten eines optionalen Partner-Addons (ein zusätzliches Argument des Befehls); `/vn qselect <Nummer>` wählt eine Quest, `/vn qprobe` zeichnet eine Diagnosesonde der Quest-Schnittstellen auf. Die Führung geht zum Gebiet, nicht zu einem einzelnen Monster oder Abgabe-NPC.
 
 ## 7. Transit
 
-**Aktionen** (`ActionNavigation`). Eine Route, die eine Gehen-Aktion enthält, wird zuerst bis zum Aktionswegpunkt geführt. Dann durchläuft die Aktion Phasen: Annäherung (zum Startpunkt gehen), Warten, dann `activating` (Hineingehen-Aktionen) oder `boarding` (Aufzug), `travelling`, `disembarking` und `complete`. `/vn continue` bestätigt eine Phase; `/vn action` zeigt den Zustand. Das Addon beobachtet die Spielerposition (im Startvolumen, dann im Ankunftsvolumen auf der Zielkarte) und die native Karte; die Aktion wird bei Tod, Neuladen, unerwarteter Karte oder verlorener Position abgebrochen, ebenso nach der Zeitgrenze der Aktion (30 s bei Hineingehen-Aktionen, ein Fahrzeugumlauf bei Fahrten). Nur Aktionen mit `conditions.status = "unconditional"` dürfen durchlaufen werden. Ein Tauchübergang nutzt eigene Texte („Hier tauchen“, „Hier auftauchen“), weil der Spieler selbst taucht und auftaucht. Nach der Ankunft setzt das Addon die Route vom Ankunftswegpunkt aus fort.
+**Aktionen** (`ActionNavigation`). Eine Route, die eine Gehen-Aktion enthält, wird zuerst bis zum Aktionswegpunkt geführt. Dann durchläuft die Aktion Phasen: Annäherung (zum Startpunkt gehen), Warten, dann `activating` (Hineingehen-Aktionen) oder `boarding` (Aufzug), `travelling`, `disembarking` und `complete`. `/vn continue` bestätigt eine Phase; `/vn action` zeigt den Zustand. Das Addon beobachtet die Spielerposition (im Startvolumen, dann im Ankunftsvolumen auf der Zielkarte) und die native Karte; die Aktion wird bei Tod, Neuladen, unerwarteter Karte oder verlorener Position abgebrochen, ebenso nach der Zeitgrenze der Aktion (30 s bei Hineingehen-Aktionen, ein Fahrzeugumlauf bei Fahrten; keine bei der Windbrücke, an der der Spieler so lange auf ihr Signal wartet, wie es dauert). Nur Aktionen mit `conditions.status = "unconditional"` dürfen durchlaufen werden. Ein Tauchübergang nutzt eigene Texte („Hier tauchen“, „Hier auftauchen“), weil der Spieler selbst taucht und auftaucht. Ein angeklicktes Portal (die Portale der Insel Zephras) nutzt eigene Texte: Der Spieler klickt das Portalobjekt an. Nach der Ankunft setzt das Addon die Route vom Ankunftswegpunkt aus fort.
 
-**Anleger** (`DockNavigation`). Ein Anleger oder eine Plattform (`interactionMode = "manual_wait"`) ist ein Ziel. Die Route endet an seinem Wartepunkt; das Addon sagt an, dass der Wartebereich erreicht ist, und nennt das Fahrzeug. Hat die Datei eine bescheinigte Einstiegsrichtung, wird ein zweites Ziel „Am Schiff“ / „Am Zeppelin“ / „Am Fahrzeug“ angeboten: der Punkt, der `boardingPreviewDistance` yd vom Wartepunkt in Einstiegsrichtung liegt; er gilt innerhalb von `min(0,35, 0,25 * Abstand)` yd als erreicht, und der Richtungston zeigt auf ihn, solange der Spieler im Wartebereich steht. Für den Gegenanleger derselben Route lässt sich ein passiver Halt setzen; es gibt keine automatische Fahrzeugerkennung und keinen Fahrt-Richtungston am Gegenanleger.
+**Teleports ohne Höhe.** Der Client meldet keine brauchbare Spielerhöhe, deshalb wird die Ankunft eines Teleports (ein Auslöser, in den man hineingeht, ein angeklicktes Portal oder jede Aktion, die auf einer anderen nativen Karte endet) in der Ebene erkannt: Der Spieler steht auf der Karte des Ziels im Ankunftsvolumen der Aktion (oder innerhalb des Ankunftsradius des Ausgangswegpunkts) und wurde vorher im Startvolumen gesehen, oder die Karte hat gewechselt. Die Aktion schließt dann von selbst ab, und die Route geht weiter, ohne Bestätigung (`/vn continue`) und ohne Zeitgrenze.
 
-**Hineingehen-Auslöser** (`TransitActivation`). Eingänge von Dungeons, Portale und Tiefenbahn-Eingänge sind Ziele mit `activationMode = "walk_into_trigger"`. Das Addon akzeptiert sie nur dann als bescheinigt, wenn der Erfassungsdatensatz in den Navdaten dem Ziel entspricht (Position auf 0,1 yd und alle aufgeführten Schlüssel). Es sagt den Punkt an, von dem aus hineinzugehen ist, dann den Erfassungsbereich.
+**Anleger** (`DockNavigation`). Ein Schiffs- oder Zeppelinanleger ist ein gewöhnliches Ziel auf einem eigenen Knoten: kein Wartekreis, keine Einstiegsgerade. Die Route dorthin führt zu Fuß (Portale, Aufzüge und Teleports können Teil von ihr sein) und endet genau auf dem Anlegerknoten; die Ankunft ist die normale. Das Addon sagt den Anleger an, nennt das Fahrzeug und führt den Spieler dann mit einer gewöhnlichen Route weiter zum Punkt an Bord („Am Schiff nach ...“, „Am Zeppelin nach ...“), der auf dem Deck des Fahrzeugs liegt und durch eine geprüfte Verbindung mit dem Anleger verbunden ist. Am Punkt an Bord setzt das Addon den Kontext des Anlegers erneut, sodass für den Gegenanleger derselben Route ein passiver Halt gesetzt werden kann; es gibt keine automatische Fahrzeugerkennung und keinen Fahrt-Richtungston am Gegenanleger. Eine Aufzugsplattform (`interactionMode = "manual_wait"`) behält den Wartekreis: Die Route endet an ihrem Wartepunkt, das Addon sagt an, dass der Wartebereich erreicht ist, und nennt das Fahrzeug.
+
+**Hineingehen-Auslöser** (`TransitActivation`). Eingänge von Dungeons, Portale und Tiefenbahn-Eingänge sind Ziele mit `activationMode = "walk_into_trigger"`. Das Addon akzeptiert sie nur dann als bescheinigt, wenn der Erfassungsdatensatz in den Navdaten dem Ziel entspricht (Position auf 0,1 yd und alle aufgeführten Schlüssel). Es sagt den Punkt an, von dem aus hineinzugehen ist, dann den Erfassungsbereich. Die Route zum Auslöser endet auf seinem Knoten am Vorpunkt, und dort beginnt die Aktivierung.
 
 ## 8. Lokalisierung
 
@@ -148,7 +159,8 @@ Das Addon spielt Tondateien aus dem Ordner `Sounds` auf dem Kanal „Master“.
 | Richtungston (`beacon6;<Winkel>;<Stufe>.mp3`, Unterordner `nav6`) | fortlaufend zum aktuellen Wegpunkt |
 | `click.mp3` / `clack.mp3` (Unterordner `clickclack`) | der Spieler betritt oder verlässt die ausgerichtete Richtung |
 | `waypoint_reached.ogg` | ein Wegpunkt wurde erreicht |
-| `target_reached.ogg` | das Ziel (oder ein Anleger oder der Einstiegspunkt) wurde erreicht |
+| `target_reached.ogg` | das Ziel (oder ein Anleger oder der Punkt an Bord) wurde erreicht |
+| Richtungston vom Wasserpunkt | nach der Ankunft an einem Angelplatz, bis der Spieler den Platz verlässt |
 | `rerouted.ogg` | die Route wurde geändert (Wiedereintritt, Rückfall, Neuberechnung) |
 | ein kurzer Hinweiston des Spiels | der Spieler versucht zu gehen, bewegt sich aber nicht (Hindernis) |
 
@@ -168,7 +180,7 @@ Das Addon spielt Tondateien aus dem Ordner `Sounds` auf dem Kanal „Master“.
 | `/vn help` | `hilfe` | listet die Befehle |
 | `/vn direct` | `direkt` | freie Orientierung zu genau einem Ziel (keine Route) |
 | `/vn here` | `hier` | setzt einen Startpunkt (der NPC oder Ort, an dem man steht) |
-| `/vn status` | | Zustand der Navigation, des Endanflugs, des Rückfalls |
+| `/vn status` | | Zustand der Navigation, des Endanflugs, des Rückfalls, der höhenbewussten Ankunft |
 | `/vn stop` | `stopp` | beendet die Navigation |
 | `/vn prev`, `/vn next` | | einen Wegpunkt zurück bzw. vor |
 | `/vn new` | `neu` | berechnet die Route von der aktuellen Position neu |
@@ -186,7 +198,8 @@ Das Addon spielt Tondateien aus dem Ordner `Sounds` auf dem Kanal „Master“.
 | `/vn showauto [on\|off]` | | automatische Wegpunkte („Auto: ...“) in den Listen anzeigen |
 | `/vn action` | `aktion` | Zustand der laufenden Transitaktion |
 | `/vn continue` | `weiter` | bestätigt die aktuelle Phase einer Transitaktion |
-| `/vn q`, `/vn q questie fix` | | führt zum Gebiet der ausgewählten Quest |
+| `/vn floor [on\|off]` | `stockwerk` | höhenbewusste Ankunft: nennt das Stockwerk eines Ziels mit zweiter Ebene und wartet auf die richtige Ebene (Standard aus; ohne Wert wird umgeschaltet) |
+| `/vn q` | | führt zum Gebiet der ausgewählten Quest (ein zusätzliches Argument fragt die Questdaten des optionalen Partner-Addons ab) |
 | `/vn qselect <n>`, `/vn qprobe` | | wählt eine Quest; zeichnet eine Diagnosesonde auf |
 | `/vn log [Text]`, `/vn logshow`, `/vn logclear` | | Diagnoseprotokoll von Position und Zustand |
 
@@ -206,12 +219,14 @@ Das Addon speichert seine Einstellungen in `WowVisionNavigationDB` (die `.toc` d
 | `outposts` | `/vn outposts` | `false` = feindliche Posten nicht meiden |
 | `showauto` | `/vn showauto` | automatische Wegpunkte in den Listen anzeigen |
 | `finalApproach` | `/vn finalapproach` | `false` = aus |
+| `heightAwareArrival` | `/vn floor` | `true` = höhenbewusste Ankunft an (Standard aus) |
 | `chokeFallback` | `/vn fallback` | `false` = aus |
 | `fineBearing` | – | alter Schalter der Peilauflösung (Standard true) |
 | `targetRadius`, `targetTolerance` | `/vn radius`, `/vn tolerance` | Anschlussradius und Höhentoleranz des Auflösers |
 | `preload` | – | `false` = Nachbargebiete nicht im Hintergrund dekodieren |
 | `log`, `questProbes` | `/vn log`, `/vn qprobe` | Diagnoseeinträge |
 | `blockageTelemetry` | automatisch | Position, Kante und Art jeder Blockade |
+| `targetNodeNote` | automatisch | ein Vermerk, wenn der Katalog eines Gebiets zu anderen Navdaten gehört (seine Knotennummern werden nicht verwendet; dem Spieler wird nichts gesagt) |
 | `lastError` | automatisch | der letzte Fehler eines Befehls oder der Aktualisierungsschleife, damit er ohne visuelles Fehlerfenster gelesen werden kann |
 
 Wegpunkt- und Naht-IDs werden nie gespeichert; eine gespeicherte Route würde bei der nächsten Datenaktualisierung brechen.
@@ -220,10 +235,10 @@ Wegpunkt- und Naht-IDs werden nie gespeichert; eine gespeicherte Route würde be
 
 - **Position.** Das Addon liest die Position über die Kartenschnittstelle und rechnet sie mit den Weltrechtecken des Index um (in Gebäuden probiert es alle bekannten Karten des Gebiets). Es nutzt nur den waagerechten Abstand.
 - **Höhe.** Es gibt keine Live-Höhe. Etagen werden aus dem Routenzustand, der zuletzt bekannten Höhe oder einer Spielerwahl aufgelöst; ein Start auf übereinanderliegenden Etagen ohne eines davon wird als mehrdeutig gemeldet.
-- **Routen sind nur zu Fuß.** Fahrzeuge sind nie Teil einer Route; Anleger sind Ziele. Flugrouten sind nicht modelliert.
+- **Routen sind nur zu Fuß.** Fahrzeuge sind nie Teil einer Route; Anleger und ihre Punkte an Bord sind Ziele. Flugrouten sind nicht modelliert.
 - **Türen und enge Durchgänge** sind die schwierigsten Stellen: Klicktoleranz, Endanflug und Rückfall existieren für sie.
 - **Feindliche Posten** werden nach bestem Bemühen gemieden; gibt es keinen Weg außen herum, führt die Route hindurch und warnt.
 - **Keine Gefahrenerkennung.** Das Addon kennt keine feindlichen Kreaturen oder Stufen.
-- **Ziele können ungefähr sein** (etwa ein Drittel der Katalogziele trägt die Markierung); das Addon sagt es und nennt den Abstand.
+- **Ziele können ungefähr sein** (die wenigen Ziele ohne eigenen Wegpunkt, 0,1 % der Katalogziele); das Addon sagt es und nennt den Abstand.
 - **Speicher.** Dekodierte Gebiete bleiben im Speicher; der Speicherbedarf wächst mit den besuchten Gebieten und ihren Nachbarn, nicht mit dem ganzen Kontinent.
 - **Codegrenzen.** Die Hauptdatei steht an der Grenze von 200 gleichzeitig sichtbaren lokalen Variablen des Lua des Spiels; deshalb sind einige Funktionen global.

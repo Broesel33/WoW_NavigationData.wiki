@@ -15,13 +15,13 @@ This repository provides up-to-date navigation data for World of Warcraft. An ad
 The navigation data consists of two layers:
 
 - **Physical layer** (`navdata.lua`): the waypoint network of a zone.
-- **Logical layer** (`logical_targets.lua` and `dyn_targets.lua`): the places a player may want to walk to.
+- **Logical layer** (`logical_targets.lua` and `dyn_targets.lua`): the places a player may want to walk to. Every target that a player can reach has a waypoint of its own on its access point, so that a route to it ends exactly on that waypoint.
 
 Each layer is a collection of coordinates (X/Y/Z). A physical waypoint stands for a unique, visitable place in the world, and a link between two waypoints is a guaranteed walkable connection. X and Y are always set; Z is set for all physical waypoints and, where available, for logical targets.
 
 - The physical layer guarantees a coverage of at least 95 % of the walkable ground of every zone: from at least 95 % of the positions on walkable terrain a route to the network exists.
 - The logical layer holds all known spawns of NPCs, mobs, objects, herbs and ores in the same coordinate system, so that an addon can attach them to the physical layer.
-- The dynamic targets describe all known portals, boat and zeppelin docks, elevators, dungeon entrances and the crossings between neighbouring zones. They also hold fishing spots: places to stand and fish at the waters of 45 zones.
+- The dynamic targets describe all known portals, boat and zeppelin docks (each with the point on board), elevators, dungeon entrances and the crossings between neighbouring zones. They also hold fishing spots (places to stand and fish at the waters of 45 zones) and the central points of caves, mines and tunnels.
 
 ### What is it for?
 
@@ -49,19 +49,20 @@ The data covers **51 zones with walking navigation on 4 maps**: 26 zones of the 
 
 | Map | Native map ID | Zones | Of which cities | Waypoints | Targets |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Eastern Kingdoms | 0 | 26 | 3 | 376,799 | 59,585 |
-| Kalimdor | 1 | 23 | 3 | 456,500 | 48,563 |
-| Zephras Isle (own map, elemental plane) | 2991 | 1 | 0 | 26,569 | 33,633 |
-| Deeprun Tram (transit area) | 369 | 1 | 0 | 965 | 12 |
-| **Total** |  | **51** | **6** | **860,833** | **141,793** |
+| Eastern Kingdoms | 0 | 26 | 3 | 627,626 | 63,134 |
+| Kalimdor | 1 | 23 | 3 | 726,886 | 53,193 |
+| Zephras Isle (own map, elemental plane) | 2991 | 1 | 0 | 38,340 | 8,369 |
+| Deeprun Tram (transit area) | 369 | 1 | 0 | 32 | 3 |
+| **Total** |  | **51** | **6** | **1,392,884** | **124,699** |
 
 ### What the data contains
 
-- **Physical waypoint network.** A sparse net of waypoints and straight links between them (860,833 waypoints, 2,131,928 links), plus a grid of attachment cells that ties any position of a zone to the network. Open terrain, fine terrain (buildings, stairs, caves, bridges) and water are distinguished.
-- **Catalogues of places** (141,793 targets): NPCs (27,606: quest givers, vendors, trainers, flight masters, innkeepers, bankers, auctioneers, and more), creatures (62,367 mobs and 18,390 further creatures), and game objects (33,374: chests, herb and ore veins, anvils, forges, and more) and 56 mailboxes. Every target carries a position, an English and a German name and, where known, a height.
-- **Transit and crossings** (235 dynamic targets): dungeon entrances, portals, elevators, boat and zeppelin docks, the stops of the Deeprun Tram, the dive point of the Ruins of Blackfathom and 140 recommended crossings between neighbouring zones.
-- **Fishing spots** (788 dynamic targets in 45 zones): places to stand and fish, two to four per body of water, on the shore, on a pier or in shallow water, with the direction to the water. The zones without fishing spots are the Deeprun Tram, Ironforge, Undercity, Badlands, Blasted Lands and Felwood.
-- **Seams between zones** (3,318 seams between 63 pairs of neighbouring zones): short walkable joints that let a route continue across a zone border, on land and through water.
+- **Physical waypoint network.** A net of waypoints and straight links between them (1,392,884 waypoints, 12,744,868 links), plus a grid of attachment cells that ties a position of a zone to the network. Open terrain, fine terrain (buildings, stairs, caves, bridges) and water are distinguished. The seabed below deep water is not part of the land network.
+- **Catalogues of places** (124,699 targets): NPCs (14,612: quest givers, vendors, trainers, flight masters, innkeepers, bankers, auctioneers, and more), creatures (45,649 mobs and 18,539 further creatures), game objects (45,691: chests, herb and ore veins, anvils, forges, and more), 56 mailboxes, 147 quest exploration areas and 5 dungeon entrances with an approximate position. Every target carries a position, an English and a German name and, where known, a height. 99.8 % of the targets have a waypoint of their own.
+- **Transit and crossings** (277 dynamic targets): dungeon entrances, portals, elevators, boat and zeppelin docks with their points on board, the points of the Deeprun Tram, the dive points at the Ruins of Blackfathom and the Sunken Temple, the portals and the Wind Bridge of Zephras Isle, and 140 recommended crossings between neighbouring zones.
+- **Fishing spots** (793 dynamic targets in 45 zones): places to stand and fish, two to four per body of water, on the shore, on a pier or in shallow water, with the direction to the water. The zones without fishing spots are the Deeprun Tram, Ironforge, Undercity, Badlands, Blasted Lands and Felwood.
+- **Cave centre points** (39 dynamic targets in 16 zones): the central point of a named cave, mine or tunnel; a cave with several large chambers has one point per chamber.
+- **Seams between zones** (3,042 seams between 64 pairs of neighbouring zones): short walkable joints that let a route continue across a zone border, on land and through water.
 - **Faction outposts.** 41 zones mark the outposts and capital cities of the Alliance and the Horde in their network, so that a router can keep a player out of hostile towns.
 
 ### Zones by continent
@@ -70,69 +71,69 @@ The data covers **51 zones with walking navigation on 4 maps**: 26 zones of the 
 
 | Zone | Level | Waypoints | Targets |
 | --- | --- | ---: | ---: |
-| Alterac Mountains | 30–40 | 16,700 | 2,176 |
-| Arathi Highlands | 30–40 | 13,292 | 2,931 |
-| Badlands | 35–45 | 7,280 | 1,329 |
-| Blasted Lands | 47–55 | 7,513 | 1,341 |
-| Burning Steppes | 50–59 | 10,132 | 1,172 |
-| Deadwind Pass | 55–60 | 4,783 | 147 |
-| Dun Morogh | 1–10 | 20,405 | 4,362 |
-| Duskwood | 18–30 | 13,662 | 2,828 |
-| Eastern Plaguelands | 54–60 | 26,987 | 2,545 |
-| Elwynn Forest | 1–10 | 14,378 | 2,960 |
-| Hillsbrad Foothills | 20–30 | 11,775 | 2,207 |
-| Ironforge | city | 1,676 | 752 |
-| Loch Modan | 10–20 | 21,291 | 1,918 |
-| Redridge Mountains | 15–25 | 11,011 | 2,436 |
-| Riverglades | 36–44 | 28,762 | 485 |
-| Searing Gorge | 43–50 | 6,721 | 1,439 |
-| Silverpine Forest | 10–20 | 18,396 | 2,279 |
-| Stormwind City | city | 6,477 | 1,107 |
-| Stranglethorn Vale | 30–45 | 29,719 | 5,011 |
-| Swamp of Sorrows | 35–45 | 10,274 | 1,513 |
-| The Hinterlands | 40–50 | 19,420 | 2,471 |
-| Tirisfal Glades | 1–10 | 18,457 | 6,667 |
-| Undercity | city | 2,957 | 1,011 |
-| Western Plaguelands | 51–58 | 21,031 | 1,716 |
-| Westfall | 10–20 | 8,795 | 2,827 |
-| Wetlands | 20–30 | 24,905 | 3,955 |
-| **Total (26)** |  | **376,799** | **59,585** |
+| Alterac Mountains | 30–40 | 25,618 | 2,787 |
+| Arathi Highlands | 30–40 | 21,739 | 3,211 |
+| Badlands | 35–45 | 12,307 | 1,373 |
+| Blasted Lands | 47–55 | 12,503 | 1,399 |
+| Burning Steppes | 50–59 | 18,059 | 1,277 |
+| Deadwind Pass | 55–60 | 5,737 | 146 |
+| Dun Morogh | 1–10 | 35,143 | 3,193 |
+| Duskwood | 18–30 | 28,973 | 3,179 |
+| Eastern Plaguelands | 54–60 | 50,767 | 2,962 |
+| Elwynn Forest | 1–10 | 28,075 | 3,929 |
+| Hillsbrad Foothills | 20–30 | 21,955 | 2,578 |
+| Ironforge | city | 2,717 | 686 |
+| Loch Modan | 10–20 | 27,091 | 2,246 |
+| Redridge Mountains | 15–25 | 18,548 | 2,977 |
+| Riverglades | 36–44 | 44,066 | 707 |
+| Searing Gorge | 43–50 | 11,852 | 1,625 |
+| Silverpine Forest | 10–20 | 29,228 | 3,246 |
+| Stormwind City | city | 9,896 | 1,187 |
+| Stranglethorn Vale | 30–45 | 47,611 | 5,414 |
+| Swamp of Sorrows | 35–45 | 18,437 | 1,772 |
+| The Hinterlands | 40–50 | 30,605 | 2,706 |
+| Tirisfal Glades | 1–10 | 37,191 | 5,053 |
+| Undercity | city | 4,312 | 822 |
+| Western Plaguelands | 51–58 | 32,647 | 1,797 |
+| Westfall | 10–20 | 16,536 | 3,033 |
+| Wetlands | 20–30 | 36,013 | 3,829 |
+| **Total (26)** |  | **627,626** | **63,134** |
 
 **Kalimdor** (23 zones)
 
 | Zone | Level | Waypoints | Targets |
 | --- | --- | ---: | ---: |
-| Ashenvale | 19–30 | 53,517 | 3,698 |
-| Azshara | 45–55 | 35,423 | 2,352 |
-| Darkshore | 10–20 | 16,851 | 2,820 |
-| Darnassus | city | 5,070 | 301 |
-| Desolace | 30–40 | 20,483 | 2,171 |
-| Durotar | 1–10 | 19,439 | 4,802 |
-| Dustwallow Marsh | 35–45 | 21,491 | 1,808 |
-| Felwood | 47–54 | 18,921 | 1,220 |
-| Feralas | 41–60 | 36,850 | 2,630 |
-| Moonglade | 1–60 | 4,973 | 196 |
-| Mount Hyjal | 55–60 | 12,042 | 164 |
-| Mulgore | 1–10 | 12,975 | 2,877 |
-| Orgrimmar | city | 2,864 | 1,045 |
-| Shen'dralas | not confirmed | 3,868 | 90 |
-| Silithus | 55–60 | 16,151 | 1,984 |
-| Stonetalon Mountains | 15–25 | 17,840 | 1,963 |
-| Tanaris | 40–50 | 30,676 | 2,836 |
-| Teldrassil | 1–10 | 17,909 | 3,016 |
-| The Barrens | 10–35 | 47,775 | 6,706 |
-| Thousand Needles | 25–35 | 13,691 | 2,152 |
-| Thunder Bluff | city | 3,122 | 386 |
-| Un'Goro Crater | 48–55 | 15,578 | 1,661 |
-| Winterspring | 55–60 | 28,991 | 1,685 |
-| **Total (23)** |  | **456,500** | **48,563** |
+| Ashenvale | 19–30 | 84,442 | 4,214 |
+| Azshara | 45–55 | 47,237 | 2,909 |
+| Darkshore | 10–20 | 32,452 | 3,030 |
+| Darnassus | city | 7,057 | 467 |
+| Desolace | 30–40 | 33,534 | 2,631 |
+| Durotar | 1–10 | 30,470 | 3,968 |
+| Dustwallow Marsh | 35–45 | 37,248 | 2,124 |
+| Felwood | 47–54 | 29,466 | 1,601 |
+| Feralas | 41–60 | 59,332 | 3,004 |
+| Moonglade | 1–60 | 7,293 | 258 |
+| Mount Hyjal | 55–60 | 20,128 | 152 |
+| Mulgore | 1–10 | 21,963 | 3,600 |
+| Orgrimmar | city | 4,560 | 935 |
+| Shen'dralas | not confirmed | 6,855 | 149 |
+| Silithus | 55–60 | 26,152 | 2,166 |
+| Stonetalon Mountains | 15–25 | 30,628 | 2,332 |
+| Tanaris | 40–50 | 41,339 | 3,119 |
+| Teldrassil | 1–10 | 26,867 | 2,759 |
+| The Barrens | 10–35 | 79,399 | 6,960 |
+| Thousand Needles | 25–35 | 22,244 | 2,531 |
+| Thunder Bluff | city | 4,396 | 458 |
+| Un'Goro Crater | 48–55 | 24,499 | 1,769 |
+| Winterspring | 55–60 | 49,325 | 2,057 |
+| **Total (23)** |  | **726,886** | **53,193** |
 
 **Elemental plane and transit area**
 
 | Zone | Level | Waypoints | Targets |
 | --- | --- | ---: | ---: |
-| Zephras Isle | 1–12 | 26,569 | 33,633 |
-| Deeprun Tram | transit | 965 | 12 |
+| Zephras Isle | 1–12 | 38,340 | 8,369 |
+| Deeprun Tram | transit | 32 | 3 |
 
 Level ranges are the recommended ranges of the zones in WoW Forever and serve as an orientation, not as an entry limit. Targets are counted without the transit targets of the dynamic catalogues.
 
@@ -140,14 +141,15 @@ Level ranges are the recommended ranges of the zones in WoW Forever and serve as
 
 The known gaps, stated plainly:
 
-- **On foot only.** Boats, zeppelins, skyboats, the Deeprun Tram and flight paths are not part of a route. Their docks and waiting points are targets, so a player can be guided to the dock and takes the vehicle personally. Walking into a portal or into a trigger and riding an elevator count as walking.
-- **No dungeon, raid or battleground interiors.** There are 20 dungeon entrance targets for 15 dungeons; the insides do not exist. Some entrances are missing: there is, for example, no entrance target for Wailing Caverns, Razorfen Downs or Zul'Farrak.
+- **On foot only.** Boats, zeppelins, skyboats, the Deeprun Tram and flight paths are not part of a route. A dock is a target, and every dock has a second target, the point on board on the deck of the vessel, so a player is guided to the dock and on to the point on board and takes the vehicle personally. Portals, elevators and teleports can be parts of the route to a dock. Walking into a portal or into a trigger, clicking a portal on Zephras Isle, waiting for the Wind Bridge and riding an elevator count as walking.
+- **No dungeon, raid or battleground interiors.** There are 25 dungeon entrance targets for 17 dungeons; the insides do not exist. Some entrances are only approximate: Zul'Farrak and four further entrances have an approximate position in the catalogue.
 - **Ruins of Gilneas are not included.** The area has no terrain in the game client.
-- **Some places cannot be reached.** Dalaran in the Alterac Mountains is reachable, but three people in the city (Conjurer Weinhaus, Fuzz and Archmage Ansirem Runeweaver) cannot be reached. A few places in Shatterspear Vale (Darkshore) lie in an isolated part of the water and are not reachable. Targets that cannot be reached are not in the catalogues.
-- **Water is two-dimensional.** A body of water has one surface; there are no diving routes into flooded caves. The one exception is the dive transition at the Ruins of Blackfathom in Darkshore, a pair of points that work like a portal ("Dive here" / "Surface here").
-- **Some targets are approximate.** 47,880 of the 141,793 targets (33.8 %) carry the approximate flag: their position lies outside every attachment cell and is attached to the nearest one. The addon then says "approximate" and gives the distance.
-- **Floors are not always unique.** 4,776 targets have no known height and lie over several floors; the data lists the possible floor heights, and the player has to choose. The game client does not report a usable player height in the open world, so stacked floors (stairs, towers, multi-storey buildings) can be ambiguous at the start of a route.
-- **Creature positions are spawn points,** and creatures move. Creatures without a known role have the category `npc_or_mob`. 3,074 of 12,271 name entries have no separate German name and fall back to the English one.
+- **Some places cannot be reached.** Dalaran in the Alterac Mountains is reachable, but three people in the city (Conjurer Weinhaus, Fuzz and Archmage Ansirem Runeweaver) cannot be reached. A few places in Shatterspear Vale (Darkshore) lie in an isolated part of the water and are not reachable. Targets that cannot be reached are not in the catalogues, with one exception: quest objectives are never removed, and a few of them lie where there is no walkable ground.
+- **Water is two-dimensional.** A body of water has one surface; there are no diving routes into flooded caves, and the seabed below deep water is not part of the land network. The one exception is the dive transition at the Ruins of Blackfathom in Darkshore, a pair of points that work like a portal ("Dive here" / "Surface here"). At the Sunken Temple in the Swamp of Sorrows a "Dive here" point is a target only.
+- **Some positions on Zephras Isle are estimates.** The portals and the Wind Bridge of Zephras Isle carry estimated positions (marked as approximate); the player clicks the portals and waits at the Wind Bridge for its signal.
+- **Some targets are approximate.** 132 of the 124,699 targets (0.1 %) carry the approximate flag: they have no waypoint of their own, the route leads to the nearest waypoint within 30 yd, and the rest is an unchecked straight line. The addon then says "approximate" and gives the distance.
+- **Floors are not always unique.** 2,367 targets have no known height and lie over several floors; the data lists the possible floor heights. The demo addon asks the player only where there is a choice. The game client does not report a usable player height in the open world, so stacked floors (stairs, towers, multi-storey buildings) can be ambiguous at the start of a route.
+- **Creature positions are spawn points,** and creatures move. Creatures without a known role have the category `npc_or_mob`. 3,131 of 13,013 name entries have no separate German name and fall back to the English one.
 - **No danger detection.** Targets and waypoints carry no information about enemy creatures or their levels.
 - **Faction outposts are marked, not forbidden.** 41 of 51 zones carry the marking; the other 10 zones are neutral. The marking is data only; avoiding hostile towns is the job of the consumer (the demo addon avoids them when it can and warns when a route has to lead through one).
 
@@ -158,32 +160,33 @@ All figures are counted from the files in the `Forever` folder of this repositor
 | Figure | Value |
 | --- | --- |
 | Zones with navigation | 51 (26 Eastern Kingdoms, 23 Kalimdor, 1 Zephras Isle, 1 Deeprun Tram) |
-| Waypoints | 860,833 (179,932 open terrain, 639,295 fine terrain, 41,606 water) |
-| Links | 2,131,928 (1,169,211 in fine terrain, 202,457 on roads, 54,767 swimming) |
-| Direction of links | 99.82 % two-way (2,128,026), 2,338 and 1,564 one-way |
-| Links per waypoint | 2.48 |
-| Attachment cells | 925,375 (672,145 open, 144,906 fine, 108,324 water) |
-| Seams between zones | 3,318 (1,533 through water), 63 pairs of zones |
-| Logical targets | 141,793 in 12,271 name entries |
-| – by kind | 62,367 mobs, 33,374 game objects, 27,606 NPCs, 18,390 creatures, 56 mailboxes |
-| – by role (a target can carry several roles) | 3,463 quest givers, 1,727 vendors, 877 trainers, 87 innkeepers, 61 flight masters, 44 stable masters, 28 auctioneers, 46 bankers, 84 spirit healers, 56 mailboxes |
-| – objects | 14,502 chests, 13,572 herb and ore veins, 203 anvils, 79 forges, 252 interaction objects, 220 quest items |
-| Dynamic targets | 235 without fishing spots: 140 zone crossings and 95 transit facilities |
-| – transit facilities | 20 dungeon entrances, 34 elevator platforms, 15 boat docks, 10 zeppelin docks, 8 tram targets, 6 portals, 2 dive points |
-| Fishing spots | 788 in 45 zones (779 on the shore, 9 on a pier, quay or bridge) |
-| Transit links (actions) | 52: 38 elevator, 8 tram, 4 portal, 1 dive, 1 surface |
-| Largest zone by waypoints | Ashenvale: 53,517 waypoints, 100,941 links |
-| Largest data file | The Barrens, `navdata.lua`: 2.59 MB |
-| Most targets in a zone | Zephras Isle: 33,633 |
-| Smallest zone | Deeprun Tram: 965 waypoints |
-| Faction marking | 41 zones; 46,251 waypoints in Alliance places, 27,468 in Horde places |
-| Coverage of walkable ground | at least 95 % in every zone; between 95.6 % (Orgrimmar) and 99.4 % (Mulgore) |
-| Reachable target groups | at least 95 % in every zone; lowest 95.0 % (Undercity), 23 zones at 99 % or more, 7 zones at 100 % |
-| Targets that attach to the main network | 141,709 of 141,793 (99.94 %); counted with the target resolver of the demo addon: the target attaches to a waypoint in the main connected part of its zone |
-| Data size | 157 files, 55.2 MB, 331,796 lines of Lua |
-| – by file kind | `navdata.lua` 45.0 MB, `logical_targets.lua` 9.3 MB, `dyn_targets.lua` 1.20 MB, 4 index files |
+| Waypoints | 1,392,884 (14,228 open terrain, 1,331,456 fine terrain, 47,200 water) |
+| Links | 12,744,868 (8,953,500 in fine terrain, 545,344 on roads, 64,698 swimming) |
+| Direction of links | 99.99 % two-way (12,743,228), 1,019 and 621 one-way |
+| Links per waypoint | 9.15 |
+| Attachment cells | 900,638 (641,176 open, 151,142 fine, 108,320 water) |
+| Seams between zones | 3,042 (1,443 through water), 64 pairs of zones |
+| Logical targets | 124,699 in 13,013 name entries |
+| – by kind | 45,649 mobs, 18,539 creatures, 14,612 NPCs, 12,057 game objects, 19,020 herb veins, 14,614 ore veins, 56 mailboxes, 147 quest exploration areas, 5 dungeon entrances |
+| – by role (a target can carry several roles) | 2,880 quest givers, 1,356 vendors, 627 trainers, 73 innkeepers, 61 flight masters, 44 stable masters, 30 auctioneers, 43 bankers, 84 spirit healers, 56 mailboxes |
+| – objects | 7,121 chests, 33,634 herb and ore veins, 203 anvils, 79 forges, 271 interaction objects, 238 quest items |
+| Targets with a waypoint of their own | 124,419 of 124,699 (99.8 %), found by their coordinates (117,884) or by their node number (6,535); 132 targets (0.1 %) carry the approximate flag |
+| Dynamic targets | 277 without fishing spots and cave centre points: 140 zone crossings and 137 transit facilities |
+| – transit facilities | 25 dungeon entrances, 34 elevator platforms, 26 docks (16 boat, 10 zeppelin) with 26 points on board, 10 tram targets, 11 portal targets, 2 Wind Bridge points, 3 dive points |
+| Fishing spots | 793 in 45 zones (785 on the shore, 8 on a pier, quay or bridge) |
+| Cave centre points | 39 in 16 zones |
+| Transit links (actions) | 52: 38 elevator, 4 tram, 7 portal, 1 Wind Bridge, 1 dive, 1 surface |
+| Largest zone by waypoints | Ashenvale: 84,442 waypoints, 723,322 links |
+| Largest data file | The Barrens, `navdata.lua`: 7.05 MB (limit per zone file: 7.5 MB) |
+| Most targets in a zone | Zephras Isle: 8,369 |
+| Smallest zone | Deeprun Tram: 32 waypoints |
+| Faction marking | 41 zones; 71,172 waypoints in Alliance places, 45,952 in Horde places |
+| Coverage of walkable ground | at least 95 % in every zone; between 97.9 % (Darnassus) and 99.7 % (Mulgore) in the 50 zones with a measurement |
+| Reachable target groups | at least 95 % in every zone; lowest 98.8 % (Darkshore), 48 zones at 99 % or more, 35 zones at 100 % (50 zones with a measurement) |
+| Data size | 157 files, 126.5 MB, 572,559 lines of Lua |
+| – by file kind | `navdata.lua` 117.1 MB, `logical_targets.lua` 7.83 MB, `dyn_targets.lua` 1.26 MB, 4 index files 0.32 MB |
 
-A target group is all the spawns of one creature or object (for example all the boars of a zone); one reachable member is enough for the group to count as reachable. Coverage and target reachability are measured on the whole zone; they describe this release of the data and are not a guarantee for every single position in the game world.
+A target group is all the spawns of one creature or object (for example all the boars of a zone); one reachable member is enough for the group to count as reachable. Coverage and target reachability are measured on the whole zone (not for the Deeprun Tram); they describe this release of the data and are not a guarantee for every single position in the game world.
 
 ## 5. Demo routes
 
@@ -191,22 +194,22 @@ The routes below were measured with the route search of the demo addon (the same
 
 | # | Route | Zones | Length (yd) | Straight line (yd) | Waypoints | Road | Kind / notes |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 1 | Innkeeper Allison → Newton Burnside (banker) | Stormwind City | 127 | 91 | 13 | 0 % | city; 82 % FINE |
-| 2 | Innkeeper Norman → Randolph Montague (banker) | Undercity | 172 | 39 | 15 | 0 % | city, several levels; 62 % FINE |
-| 3 | Innkeeper Saelienne → Auctioneer Golothas | Darnassus | 385 | 296 | 12 | 23 % | city |
-| 4 | Innkeeper Farley → Llane Beshere (warrior trainer) | Elwynn Forest | 860 | 589 | 28 | 78 % | building interior (abbey) |
-| 5 | Innkeeper Farley → Kobold Miner | Elwynn Forest | 827 | 353 | 32 | 50 % | cave (mine) |
-| 6 | Innkeeper Heather → Dungeon entrance: Deadmines | Westfall | 1,381 | 754 | 67 | 22 % | cave (mine entrance); 51 % FINE |
-| 7 | Innkeeper Firebrew → Innkeeper Belm | Ironforge → Dun Morogh | 1,131 | 828 | 43 | 20 % | city to open terrain |
-| 8 | Innkeeper Renee → Innkeeper Norman | Tirisfal Glades → Undercity | 1,126 | 634 | 66 | 46 % | zone change, underground city; 1 elevator |
-| 9 | Innkeeper Keldamyr → Innkeeper Saelienne | Teldrassil → Darnassus | 1,798 | 1,284 | 51 | 64 % | zone change, city |
-| 10 | Coriella Calmbreeze (innkeeper) → Donaal Downbreeze (innkeeper) | Zephras Isle | 2,161 | 1,477 | 61 | 29 % | island |
-| 11 | Innkeeper Shaussiy → Dungeon entrance: Blackfathom Deeps | Darkshore | 2,714 | 2,171 | 63 | 14 % | coast, dive into flooded ruins; 1 dive transition |
-| 12 | Innkeeper Grosk → Innkeeper Boorand Plainswind | Durotar → The Barrens | 2,758 | 2,174 | 47 | 49 % | open terrain, zone change |
-| 13 | Innkeeper Norman → Innkeeper Bates | Undercity → Tirisfal Glades → Silverpine Forest | 2,828 | 1,806 | 73 | 59 % | 3 zones |
-| 14 | Innkeeper Allison → Innkeeper Heather | Stormwind City → Elwynn Forest → Westfall | 2,875 | 1,852 | 53 | 37 % | 3 zones |
-| 15 | Innkeeper Hearthstove → Innkeeper Brianna | Loch Modan → Badlands → Riverglades → Redridge Mountains | 5,380 | 3,932 | 113 | 43 % | 4 zones |
-| 16 | Innkeeper Gryshka → Innkeeper Pala | Orgrimmar → Durotar → The Barrens → Mulgore → Thunder Bluff | 8,384 | 5,354 | 124 | 49 % | 5 zones; 1 elevator |
+| 1 | Innkeeper Allison → Newton Burnside (banker) | Stormwind City | 90 | 91 | 6 | 0 % | city; 60 % FINE |
+| 2 | Innkeeper Norman → Randolph Montague (banker) | Undercity | 34 | 39 | 4 | 0 % | city, several levels; 21 % FINE |
+| 3 | Innkeeper Saelienne → Auctioneer Golothas | Darnassus | 374 | 296 | 10 | 91 % | city |
+| 4 | Innkeeper Farley → Llane Beshere (warrior trainer) | Elwynn Forest | 777 | 589 | 22 | 63 % | building interior (abbey) |
+| 5 | Innkeeper Farley → Kobold Miner | Elwynn Forest | 696 | 288 | 31 | 6 % | cave (mine) |
+| 6 | Innkeeper Heather → Dungeon entrance: Deadmines | Westfall | 1,363 | 754 | 53 | 23 % | cave (mine entrance); 47 % FINE |
+| 7 | Innkeeper Firebrew → Innkeeper Belm | Ironforge → Dun Morogh | 1,121 | 828 | 32 | 32 % | city to open terrain; 22 % FINE |
+| 8 | Innkeeper Renee → Innkeeper Norman | Tirisfal Glades → Undercity | 939 | 634 | 44 | 48 % | zone change, underground city; 1 elevator |
+| 9 | Innkeeper Keldamyr → Innkeeper Saelienne | Teldrassil → Darnassus | 1,698 | 1,284 | 48 | 68 % | zone change, city |
+| 10 | Coriella Calmbreeze (innkeeper) → Donaal Downbreeze (innkeeper) | Zephras Isle | 2,411 | 1,525 | 43 | 76 % | island |
+| 11 | Innkeeper Shaussiy → Dungeon entrance: Blackfathom Deeps | Darkshore | 2,547 | 2,171 | 49 | 18 % | coast, dive into flooded ruins; 1 dive transition |
+| 12 | Innkeeper Grosk → Innkeeper Boorand Plainswind | Durotar → The Barrens | 2,703 | 2,174 | 41 | 50 % | open terrain, zone change |
+| 13 | Innkeeper Norman → Innkeeper Bates | Undercity → Tirisfal Glades → Silverpine Forest | 2,843 | 1,806 | 65 | 83 % | 3 zones; 1 elevator |
+| 14 | Innkeeper Allison → Innkeeper Heather | Stormwind City → Elwynn Forest → Westfall | 2,583 | 1,852 | 46 | 21 % | 3 zones |
+| 15 | Innkeeper Hearthstove → Innkeeper Brianna | Loch Modan → Badlands → Riverglades → Redridge Mountains | 5,196 | 3,932 | 89 | 42 % | 4 zones |
+| 16 | Innkeeper Gryshka → Innkeeper Pala | Orgrimmar → Durotar → The Barrens → Mulgore → Thunder Bluff | 8,194 | 5,354 | 113 | 55 % | 5 zones; 1 elevator |
 
 How to read the table:
 
@@ -214,7 +217,7 @@ How to read the table:
 - **Waypoints** is the number of waypoints the addon announces, including the first waypoint and the end point at the target. Routes with an elevator or a dive transition are announced in two stages; the number is the sum of both stages.
 - **Road** is the share of the route length that runs on links marked as road. Cities and caves contain few or no road links.
 - **FINE** is the share of the length in fine terrain (buildings, stairs, caves, narrow passages), where waypoints are closer together and the route is more precise.
-- Routes 8 and 16 each contain one elevator, route 11 one dive transition; all other routes consist only of walking.
+- Routes 8, 13 and 16 each contain one elevator, route 11 one dive transition; all other routes consist only of walking.
 
 ## 6. Demo addon
 
@@ -224,7 +227,7 @@ The folder `DemoAddon/WowVisionNavigation` holds a working reference addon that 
 
 - WoW Forever client (interface 16001).
 - The navigation data in the `maps` folder of the addon.
-- Optional partner addons: **WowVision** (accessible target list window and turning with the I key; without it the demo uses its own fallback list window and turns the character with the camera) and **Questie** (quest objectives for `/vn q` when the game's own quest data has none).
+- Optional partner addon: **WowVision** (accessible target list window and turning with the I key; without it the demo uses its own fallback list window and turns the character with the camera).
 
 **Installation in three steps**
 
@@ -251,6 +254,7 @@ The folder `DemoAddon/WowVisionNavigation` holds a working reference addon that 
 | `/vn new` | recalculates the route from the current position |
 | `/vn prev`, `/vn next` | one waypoint back or forward |
 | `/vn level <number>` | chooses a floor when the target is ambiguous |
+| `/vn floor [on\|off]` | height-aware arrival: names the floor of a target that has a second level and waits for the right level (default off) |
 | `/vn comfort [0-300]` | how much longer a route may be to stay on roads (default 60) |
 | `/vn outposts [on\|off]` | avoid outposts and capitals of the opposing faction (default on) |
 | `/vn lang [de\|en\|auto]` | text language; the addon speaks German on a German client and English otherwise |
